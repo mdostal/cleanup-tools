@@ -13,14 +13,15 @@
   <script src="demo.js" defer></script>
 </head>
 <body id="top">
+  <a class="skip" href="#main">Skip to content</a>
   <header>
     <strong class="brand"><img src="favicon.png" alt="" width="38" height="38">Cleanup Tools</strong>
     <nav aria-label="Main">
-      <a href="#preview">Try it</a><a href="#tools">Tools</a><a href="#quickstart">Quickstart</a>
+      <a href="#preview">Try it</a><a href="#tools">Tools</a><a href="#privacy">Privacy</a><a href="#quickstart">Quickstart</a>
       <a href="https://github.com/mdostal/cleanup-tools">GitHub ↗</a>
     </nav>
   </header>
-  <main>
+  <main id="main">
     <section class="hero">
       <div>
         <p class="eyebrow">macOS &amp; Arch Linux · Open source</p>
@@ -37,26 +38,50 @@
         <p>Try approving or rejecting a proposed move. This example uses fictional files and has no access to your device.</p>
       </div>
       <div class="demo">
-        <div class="bar"><strong>Review queue</strong><span id="progress">3 pending</span></div>
+        <div class="bar"><strong>Review queue</strong><span id="progress">5 pending</span></div>
         <div id="proposal">
           <strong id="file">Trail map.pdf</strong>
           <div class="path"><span>Downloads</span><span aria-hidden="true"> → </span><span class="sr">to</span><span id="dest">_sorted/pdfs</span></div>
           <div class="actions"><button id="approve">Approve</button><button id="reject">Reject</button><button id="undo" disabled>Undo</button></div>
         </div>
-        <p role="status" id="feedback">Approving saves a decision. Execution is a separate step.</p>
+        <p class="keys" id="keys">Keys: <kbd>A</kbd> approve · <kbd>R</kbd> reject · <kbd>U</kbd> undo</p>
+        <p role="status" aria-live="polite" id="feedback">Approving saves a decision. Execution is a separate step.</p>
         <noscript>Enable JavaScript to try this example.</noscript>
+      </div>
+    </section>
+    <section id="app" aria-labelledby="app-title">
+      <p class="eyebrow">The local app</p>
+      <h2 id="app-title">Plan, review, apply.</h2>
+      <p>Choose folders to scan, then review every proposal. These screens show fictional files in a throwaway folder.</p>
+      <div class="shots">
+        <figure><picture><source media="(max-width: 620px) and (prefers-color-scheme: dark)" srcset="dashboard-m-dark.png" width="780" height="1560"><source media="(max-width: 620px)" srcset="dashboard-m.png" width="780" height="1560"><source media="(prefers-color-scheme: dark)" srcset="dashboard-dark.png" width="1280" height="800"><img src="dashboard.png" width="1280" height="800" loading="lazy" alt="Dashboard: a Plan a cleanup card with Sort, Reclaim and Corral Screenshots checkboxes, nine pending files, and a donut chart of storage by group"></picture><figcaption>Dashboard: choose plans and see storage by group.</figcaption></figure>
+        <figure><picture><source media="(max-width: 620px) and (prefers-color-scheme: dark)" srcset="queue-m-dark.png" width="780" height="1560"><source media="(max-width: 620px)" srcset="queue-m.png" width="780" height="1560"><source media="(prefers-color-scheme: dark)" srcset="queue-dark.png" width="1280" height="800"><img src="queue.png" width="1280" height="800" loading="lazy" alt="Review queue: proposed moves such as Trail map.pdf to a pdfs folder, each with Approve, Reject and Undo buttons and a bulk action bar"></picture><figcaption>Review queue: approve or reject each move.</figcaption></figure>
       </div>
     </section>
     <section id="tools">
       <p class="eyebrow">What you can do</p>
       <h2>From a full disk to a short list.</h2>
       <div class="grid">
-        <article><h3>See what takes up space</h3><p>Survey disk use. Find exact duplicates by size and hash, or locate possible wallet files without moving them.</p><code>survey · dedupe · find-wallets</code></article>
-        <article><h3>Organize loose files</h3><p>Sort across folders with custom bucket rules. Collect screenshots and optionally change the macOS screenshot destination.</p><code>sort · corral-screenshots</code></article>
-        <article><h3>Reclaim space carefully</h3><p>Preview caches and build folders. Unbacked-up master paths are protected. Docker pruning needs explicit opt-in.</p><code>reclaim</code></article>
-        <article><h3>Review at your pace</h3><p>Run plans together, track progress and inspect storage by folder. Review thumbnails, edit destinations, make bulk decisions and undo eligible changes in history.</p><code>approve</code></article>
-        <article><h3>Group photos and documents</h3><p>Optional local models group photos by person and documents by topic. Text grouping needs macOS. Face grouping needs separate model files.</p><code>Desktop · Plan tools</code></article>
-        <article><h3>Ask for sorting suggestions</h3><p>Optional Anthropic assistance proposes moves for unclear files. Chat can inspect folders and queue entries. Set spending limits and check what may leave your device.</p><code>propose-ai · Chat</code></article>
+        <article><h3>See what takes up space</h3><p>Survey disk use. Find exact duplicates by size and hash, or locate possible wallet files without moving them.</p><code>Commands: survey · dedupe · find-wallets</code></article>
+        <article><h3>Organize loose files</h3><p>Sort across folders with custom bucket rules. Collect screenshots and optionally change the macOS screenshot destination.</p><code>Commands: sort · corral-screenshots</code></article>
+        <article><h3>Reclaim space carefully</h3><p>Preview caches and build folders. Unbacked-up master paths are protected. Docker pruning needs explicit opt-in.</p><code>Command: reclaim</code></article>
+        <article><h3>Review at your pace</h3><p>Run plans together, track progress and inspect storage by folder. Review thumbnails, edit destinations, make bulk decisions and undo eligible changes in history.</p><code>Command: approve</code></article>
+        <article><h3>Group photos and documents</h3><p>Optional local models group photos by person and documents by topic. Text grouping needs macOS. Face grouping needs separate model files.</p><code>App: Plan tools</code></article>
+        <article><h3>Ask for sorting suggestions</h3><p>Optional Anthropic assistance proposes moves for unclear files. Chat can inspect folders and queue entries. Set spending limits and check what may leave your device.</p><code>Command: propose-ai · App: Chat</code></article>
+      </div>
+      <div class="sample">
+        <h3>Sample output</h3>
+        <p>Read-only commands print JSON you can inspect or pipe. This abridged <code>cleanup dedupe ~/Downloads</code> run used fictional files in a throwaway folder.</p>
+        <pre><code>{
+  "dir": "~/Downloads",
+  "duplicate_groups": [
+    {
+      "hash": "3ef8b2ae…",
+      "size_bytes": 30000,
+      "paths": ["~/Downloads/Trail map.pdf", "~/Downloads/Trail map copy.pdf"]
+    }
+  ]
+}</code></pre>
       </div>
     </section>
     <section id="workflow">
@@ -67,10 +92,18 @@
         <li><h3>Apply</h3>The matching CLI command with <code>--from-queue</code> executes approved actions immediately. Back up files first. Deletion is permanent.</li>
       </ol>
     </section>
+    <section id="privacy" aria-labelledby="privacy-title">
+      <p class="eyebrow">Privacy</p>
+      <h2 id="privacy-title">Local unless you opt in.</h2>
+      <div class="grid two">
+        <article><h3>Stays on your device</h3><p>Scans, the review queue, thumbnails, history and local photo and document grouping. Decisions are saved in a local queue file.</p></article>
+        <article><h3>May leave your device</h3><p>AI proposals and Chat send file details to Anthropic, only when you click or ask. The desktop app also checks for a newer release on launch and shows a banner. It never installs without a click.</p></article>
+      </div>
+    </section>
     <section id="quickstart">
       <div><p class="eyebrow">Quickstart</p><h2>Try a dry run.</h2>
         <p>Use Python 3.10+ in a virtual environment on macOS or Arch Linux. This example previews a move in a new temporary folder.</p>
-        <p>Run <code>cleanup approve</code> to open the local UI. The CLI dry run alone doesn’t populate its queue.</p>
+        <p>The last line opens the local review UI. The CLI dry run alone doesn’t populate its queue.</p>
       </div>
       <div>
         <div class="commands">
@@ -78,10 +111,17 @@
           <pre><code id="commands">python3 -m pip install git+https://github.com/mdostal/cleanup-tools.git
 demo=$(mktemp -d) &amp;&amp;
   touch "$demo/Trail map.pdf" &amp;&amp;
-  cleanup sort "$demo"</code></pre>
+  cleanup sort "$demo"
+cleanup approve</code></pre>
         </div>
         <p id="copied" role="status"></p>
-        <p><a href="https://github.com/mdostal/cleanup-tools/releases/latest">Download for Apple silicon ↗</a> · Unsigned DMG. Read the <a href="https://github.com/mdostal/cleanup-tools#status">setup notes</a> first. Arch desktop builds use the source package.</p>
+        <div class="mac">
+          <h3>Mac app</h3>
+          <p><a class="button" href="https://github.com/mdostal/cleanup-tools/releases/latest">Download for Apple silicon ↗</a></p>
+          <p>The DMG is unsigned, so macOS says it is “damaged” until you remove the quarantine flag. Run this on the downloaded file before the first launch:</p>
+          <pre><code>xattr -d com.apple.quarantine "Cleanup Tools.app"</code></pre>
+          <p>Read the <a href="https://github.com/mdostal/cleanup-tools#status">setup notes</a> for details. Arch Linux desktop builds use the source package.</p>
+        </div>
       </div>
     </section>
   </main>

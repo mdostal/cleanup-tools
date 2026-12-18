@@ -21,6 +21,7 @@ body { max-width: 1192px; margin: auto; padding: 0 clamp(18px, 5vw, 56px); color
 header, footer, nav, .actions, .brand, .bar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; }
 header, footer, .bar { justify-content: space-between; }
 header, footer { padding: 20px 0; font-size: .96rem; }
+header { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
 .brand { gap: 10px; font: 700 1.4rem var(--typography-font-heading), serif; }
 .brand img { border-radius: 10px; }
 a { color: var(--accent); text-underline-offset: .22em; font-weight: 650; }
@@ -89,3 +90,25 @@ pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
   .path { gap: 5px; font-size: .86rem; }
 }
 [hidden] { display: none !important; }
+.note { font-size: .95rem; max-width: 60ch; margin: 0; }
+.keys { color: var(--muted); }
+kbd { padding: 1px 7px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; background: var(--wash); color: var(--ink); font: 600 .85rem var(--typography-font-mono), monospace; }
+.shots { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; margin-top: 32px; }
+figure { margin: 0; }
+figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--border-radius-medium); box-shadow: 0 6px 0 var(--wash); }
+figcaption { margin-top: 14px; color: var(--muted); font-size: .95rem; }
+.grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 830px) { .grid.two { grid-template-columns: 1fr; } }
+
+@media (hover: none) { .keys { display: none; } }
+section { scroll-margin-top: 84px; }
+.skip { position: fixed; top: 8px; left: 8px; z-index: 9; padding: 12px 16px; background: var(--paper); color: var(--ink); border: 2px solid var(--accent); transform: translateY(-200%); }
+.skip:focus { transform: none; }
+.grid article code, li code { overflow-wrap: normal; }
+li code { white-space: nowrap; }
+.mac { margin-top: 28px; padding-top: 22px; border-top: 1px dashed var(--line); }
+.mac pre { background: var(--paper); border: 1px solid var(--line); border-radius: var(--border-radius-small); margin-bottom: 16px; }
+@media (prefers-reduced-motion: no-preference) { figure img { transition: transform .2s ease; } figure a:hover img { transform: translateY(-2px); } }
+.sample { margin-top: 40px; padding-top: 28px; border-top: 1px dashed var(--line); }
+.sample pre { background: var(--paper); border: 1px solid var(--line); border-radius: var(--border-radius-small); overflow-x: auto; white-space: pre; }
+@media (max-width: 620px) { figure img { max-width: 360px; margin-inline: auto; } figcaption { text-align: center; } }
