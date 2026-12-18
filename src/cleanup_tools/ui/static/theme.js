@@ -152,7 +152,7 @@
       cssVar("--good"),
       cssVar("--pending"),
       cssVar("--ink-soft"),
-      cssVar("--line-strong")
+      cssVar("--line-strong"), "#417aa3", "#946799", "#b6574b", "#738d45"
     ].filter(function (c) {
       return !!c;
     });
@@ -201,7 +201,7 @@
         var label = document.createElement("span");
         label.className = "label";
         var pct = total > 0 ? Math.round(((d.value || 0) / total) * 100) : 0;
-        label.textContent = (d.label || "ungrouped") + " — " + pct + "%";
+        label.textContent = (d.label || "ungrouped") + " — " + pct + "% · " + ((d.value || 0) / 1048576).toFixed(1) + " MB";
         row.appendChild(label);
 
         legend.appendChild(row);

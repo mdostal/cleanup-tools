@@ -4,8 +4,7 @@
 {% block content %}
 <h1>History <span class="heading-detail">({{ total_rows }} total)</span></h1>
 <p class="meta">
-  A reverse-chronological record of every status change and edit, built entirely from the
-  queue's own history -- nothing here is a separate log.
+  Review decisions and edits, newest first. Undo is available for the latest change before execution.
 </p>
 
 {% for row in rows %}
@@ -56,7 +55,7 @@
   {% endif %}
 </div>
 {% else %}
-<p>No history yet -- approve, reject, or edit something in the <a href="{{ url_for('ui.queue_view') }}">Review Queue</a> to see it here.</p>
+<p class="empty">No history yet. Approve, reject, or edit a proposal in the <a href="{{ url_for('ui.queue_view') }}">Review Queue</a> to see it here.</p>
 {% endfor %}
 
 {% if pagination.total > 0 %}

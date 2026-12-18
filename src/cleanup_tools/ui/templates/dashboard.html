@@ -2,13 +2,19 @@
 {% import "_status_icon.html" as icons %}
 {% block title %}Dashboard - Cleanup Approvals{% endblock %}
 {% block content %}
-<h1>Overview</h1>
+<div class="page-lead">
+  <div><h1>File cleanup</h1>
+  <p>Plan changes locally. Review each move or deletion before running it.</p></div>
+  {% if overall_status_counts.get('pending') %}
+  <a class="cta" href="{{ url_for('ui.queue_view') }}">Review {{ overall_status_counts.pending }} pending &rarr;</a>
+  {% endif %}
+</div>
 
 {% if staged is not none %}
 <div class="flash">Staged {{ staged }} new entr{{ "y" if staged == "1" else "ies" }} for review. <a href="{{ url_for('ui.queue_view') }}">Go review them</a>.</div>
 {% endif %}
 {% if plan_error %}
-<div class="flash error"><strong>Could not plan:</strong> {{ plan_error }}</div>
+<div class="flash error" role="alert"><strong>Could not plan:</strong> {{ plan_error }}</div>
 {% endif %}
 
 <!-- Kickoff bar: pick any combination of Sort / Reclaim / Corral
@@ -19,8 +25,8 @@
      before starting the next. Kept prominent, right at the top of the
      dashboard, above the status summary. -->
 <section class="kickoff-bar" aria-label="Run multiple plans at once">
-  <h2>Kickoff</h2>
-  <p class="meta">Select which plans to run, then launch them together as background jobs.</p>
+  <h2>Plan a cleanup</h2>
+  <p class="meta">Sort loose files, find space to reclaim or collect screenshots. Planning leaves your files in place.</p>
   <form
     id="kickoff-form"
     data-status-url-template="{{ url_for('ui.job_status', job_id='__JOB_ID__') }}"
@@ -61,7 +67,7 @@
          static/plan-trigger.js appending repeated ?dirs= query params to
          each plan URL at submit time -- see that file's initKickoffBar. -->
     <fieldset class="kickoff-locations">
-      <legend>Locations to run against</legend>
+      <legend>Folders to scan</legend>
       {% for loc in configured_locations %}
       <label class="kickoff-option" title="{{ loc }}">
         <input type="checkbox" class="kickoff-location-checkbox" value="{{ loc }}" checked>
@@ -71,7 +77,7 @@
       {% endfor %}
     </fieldset>
     {% endif %}
-    <button type="submit" id="kickoff-run-button">Run selected</button>
+    <button type="submit" id="kickoff-run-button" data-intent="primary">Preview selected plans</button>
   </form>
   <!-- One row per launched job, populated/updated live by
        static/plan-trigger.js -- empty (and so invisible) until "Run
@@ -80,7 +86,7 @@
   <div id="kickoff-panel" class="kickoff-panel" role="status" aria-live="polite"></div>
 </section>
 
-<h2>Status</h2>
+<section class="breakdown"><div><h2>Queue status</h2>
 <!-- A prominent headline stat, not a small easy-to-miss tile row -- at real
      scale (thousands of entries, the overwhelming majority "pending" until
      reviewed) this needs to read as "N pending · M approved · ..." at a
@@ -100,7 +106,10 @@
   {% endfor %}
 </div>
 
+<p class="meta">Approval records your decision. A separate CLI run with <code>--from-queue</code> applies approved changes.</p>
+</div>
 {% if groups %}
+<div><h2>Storage by group</h2>
 <div class="dashboard-chart">
   <canvas id="dashboard-chart" width="160" height="160" role="img" aria-label="Storage used per group"></canvas>
   <div id="dashboard-chart-legend" class="dashboard-chart-legend"></div>
@@ -115,8 +124,9 @@
 {"label": {{ ((parsed.bucket or parsed.pipeline or "ungrouped") ~ " — " ~ (parsed.location | short_path)) | tojson }}, "value": {{ g.total_size | tojson }}}{{ "," if not loop.last }}
 {%- endfor %}
 ]
-</script>
+</script></div>
 {% endif %}
+</section>
 
 <h2>Locations <span class="heading-detail">({{ total_entries }} total entries)</span></h2>
 <!-- Collapsible location -> bucket tree (see _group_entries_hierarchical):
@@ -138,7 +148,7 @@
     </summary>
     <div class="bucket-list">
       {% if loc.location != "other" %}
-      <p class="full-path-hint">Full path: <code>{{ loc.location }}</code></p>
+      <details class="full-path-hint"><summary>Full path</summary><code>{{ loc.location }}</code></details>
       {% endif %}
       {% for b in loc.buckets %}
       <div class="bucket-row">
@@ -156,7 +166,7 @@
           {% endif %}
         </div>
         {% if b.group_key %}
-        <div class="bucket-row-actions">
+        <details class="bucket-actions"><summary>Group actions</summary><div class="bucket-row-actions">
           <form
             method="post" action="{{ url_for('ui.bulk_approve') }}" style="display:inline;"
             data-confirm="Approve all {{ b.count }} pending item{{ "s" if b.count != 1 else "" }} in {{ b.label }}?"
@@ -178,7 +188,7 @@
             <input type="hidden" name="group_key" value="{{ b.group_key }}">
             <button type="submit" data-intent="ghost" title="Revert every entry in {{ b.label }} to its previous status">Undo all</button>
           </form>
-        </div>
+        </div></details>
         {% endif %}
       </div>
       {% endfor %}

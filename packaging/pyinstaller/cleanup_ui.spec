@@ -149,6 +149,8 @@ datas = [
     (os.path.join(UI_TEMPLATES, "history.html"), "cleanup_tools/ui/templates"),
     (os.path.join(UI_TEMPLATES, "chat.html"), "cleanup_tools/ui/templates"),
     (os.path.join(UI_TEMPLATES, "_status_icon.html"), "cleanup_tools/ui/templates"),
+    (os.path.join(UI_STATIC, "tokens.css"), "cleanup_tools/ui/static"),
+    (os.path.join(UI_STATIC, "workspace.css"), "cleanup_tools/ui/static"),
     (os.path.join(UI_STATIC, "keyboard.js"), "cleanup_tools/ui/static"),
     (os.path.join(UI_STATIC, "plan-trigger.js"), "cleanup_tools/ui/static"),
     (os.path.join(UI_STATIC, "theme.js"), "cleanup_tools/ui/static"),

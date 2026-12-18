@@ -28,6 +28,8 @@
     document.documentElement.setAttribute("data-theme", theme);
   })();
 </script>
+<link rel="icon" href="{{ url_for('static', filename='icon-choices/broom-folder.png') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='tokens.css') }}">
 <style>
   /* -------------------------------------------------------------------
    * Design tokens: three runtime-switchable themes (Ledger / Sonar /
@@ -41,28 +43,28 @@
   :root, html[data-theme="ledger"] {
     color-scheme: light;
 
-    --bg: #ece7dd;
-    --surface: #f6f3ec;
+    --bg: var(--color-background);
+    --surface: var(--color-surface);
     --surface-2: #efe9dc;
-    --ink: #221d16;
+    --ink: var(--color-neutral);
     --ink-soft: #6b6152;
     --line: #d9d0bd;
     --line-strong: #b9ac90;
-    --accent: #8a3b2b;
+    --accent: var(--color-primary);
     --accent-soft: #f1e0da;
-    --good: #3d5a45;
+    --good: var(--color-secondary);
     --good-soft: #e2ead9;
-    --pending: #a1791f;
+    --pending: #704400;
     --pending-soft: #f3e6c9;
 
-    --font-display: ui-serif, "Iowan Old Style", Georgia, serif;
+    --font-display: var(--typography-font-heading), serif;
     --font-body: -apple-system, system-ui, sans-serif;
     --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
     --font-ui: var(--font-body);
     --tracking-display: normal;
 
-    --radius-card: 4px;
-    --radius-control: 3px;
+    --radius-card: var(--border-radius-medium);
+    --radius-control: var(--border-radius-small);
     --shadow-card: none;
     --hr-style: dotted;
     --hr-width: 1px;
@@ -76,7 +78,7 @@
     --surface: #12181a;
     --surface-2: #182022;
     --ink: #d8e3e0;
-    --ink-soft: #7f9490;
+    --ink-soft: #b0c4be;
     --line: #23302f;
     --line-strong: #314443;
     --accent: #4fd1c5;
@@ -107,12 +109,12 @@
     --surface: #ffffff;
     --surface-2: #f6f9f7;
     --ink: #1b2b29;
-    --ink-soft: #63756f;
+    --ink-soft: #455b55;
     --line: #dde5e1;
     --line-strong: #c7d3ce;
     --accent: #2c6e63;
     --accent-soft: #e2efe9;
-    --pending: #e1694b;
+    --pending: #8a321e;
     --pending-soft: #fbe6de;
     --good: #2c6e63;
     --good-soft: #e2efe9;
@@ -804,7 +806,7 @@
     font-family: var(--font-ui);
   }
   .pagination a { color: var(--accent); text-decoration: none; }
-  .pagination-disabled { color: var(--ink-soft); opacity: 0.55; }
+  .pagination-disabled { color: var(--ink-soft); opacity: 1; }
   .pagination-info { color: var(--ink-soft); font-size: 0.9rem; }
 
   /* Live status area for an async "Plan: X" trigger-link job -- see
@@ -1011,9 +1013,12 @@
   html[data-ui-mode="console"] .branch-count { font-size: 1.1rem; }
   html[data-ui-mode="console"] .branch-count-sm { font-size: 0.95rem; }
 </style>
+<link rel="stylesheet" href="{{ url_for('static', filename='workspace.css') }}">
 </head>
 <body>
-<nav>
+<a class="skip" href="#workspace">Skip to content</a>
+<nav class="workspace-nav" aria-label="Main">
+  <span class="wordmark"><img width="36" height="36" src="{{ url_for('static', filename='icon-choices/broom-folder.png') }}" alt="">Cleanup Tools</span>
   <!-- "Current page" indicator: request.endpoint (Flask injects `request`
        into every template's context by default, no routes.py change
        needed) tells us which of these is the actual page being viewed.
@@ -1042,6 +1047,10 @@
     class="nav-link"
     {% if request.endpoint == 'ui.chat_view' %}aria-current="page"{% endif %}
   >Chat</a>
+  <details class="plan-menu">
+    <summary>Plan tools</summary>
+    <div class="plan-list">
+    <strong>Stage a plan for review</strong>
   <a
     href="{{ url_for('ui.plan_sort') }}"
     class="plan-trigger-link"
@@ -1082,6 +1091,9 @@
   <form method="post" action="{{ url_for('ui.propose_ai') }}">
     <button type="submit" title="Ask the configured AI provider to bucket ambiguous ('other') files">Propose with AI</button>
   </form>
+    <small>AI proposals use your configured provider. Document and photo grouping run locally and require optional setup.</small>
+    </div>
+  </details>
   <!-- Populated by static/plan-trigger.js while any "Plan: X" background job
        (see /plan/sort, /plan/reclaim, /plan/corral-screenshots,
        /status/<job_id>) is running or has just failed --
@@ -1109,7 +1121,7 @@
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <circle cx="12" cy="12" r="3"></circle>
       <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-    </svg>
+    </svg> Settings
   </a>
 
   <!-- Theme settings control -- wired up by static/theme.js, which keeps
@@ -1136,7 +1148,7 @@
   <button type="button" id="update-banner-install">Update now</button>
   <button type="button" id="update-banner-dismiss">Dismiss</button>
 </div>
-{% block content %}{% endblock %}
+<main id="workspace" tabindex="-1">{% block content %}{% endblock %}</main>
 <script src="{{ url_for('static', filename='plan-trigger.js') }}"></script>
 <script src="{{ url_for('static', filename='theme.js') }}"></script>
 <script src="{{ url_for('static', filename='settings.js') }}"></script>

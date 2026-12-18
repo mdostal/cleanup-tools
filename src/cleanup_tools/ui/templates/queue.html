@@ -4,6 +4,8 @@
 {% block content %}
 <h1>Review Queue <span class="heading-detail">({{ total_pending }} pending)</span></h1>
 
+<p class="meta">Approval saves a decision. Files stay in place until you run the matching CLI command with <code>--from-queue</code>.</p>
+{% if entries %}
 <p class="kbd-hint">
   Keyboard: <kbd>&uarr;</kbd>/<kbd>&darr;</kbd> move focus &middot;
   <kbd>y</kbd> approve focused &middot;
@@ -26,13 +28,13 @@
 <form id="bulk-form" method="post"></form>
 
 <div class="bulk-action-bar">
+  <label><input type="checkbox" id="select-page"> Select page</label>
   <button type="submit" form="bulk-form" formaction="{{ url_for('ui.bulk_approve') }}" data-intent="primary" data-bulk-selected-action="Approve">Approve selected</button>
   <button type="submit" form="bulk-form" formaction="{{ url_for('ui.bulk_reject') }}" data-intent="secondary" data-bulk-selected-action="Reject">Reject selected</button>
-  <span id="bulk-selected-count" class="meta">0 selected</span>
+  <span id="bulk-selected-count" aria-live="polite" class="meta">0 selected</span>
 
   {% if group_keys %}
-  <span class="bulk-group-actions">
-    By group:
+  <details class="group-menu"><summary>Review by group</summary><div class="bulk-group-actions">
     {% for g in group_keys %}
     {% set parsed = parse_group_key(g.group_key) %}
     <span class="bulk-group-item">
@@ -53,9 +55,10 @@
       </form>
     </span>
     {% endfor %}
-  </span>
+  </div></details>
   {% endif %}
 </div>
+{% endif %}
 
 {% for entry in entries %}
 {% set parsed = parse_group_key(entry.group_key) %}
@@ -70,10 +73,10 @@
     name="entry_ids"
     value="{{ entry.id }}"
     form="bulk-form"
-    title="Select for bulk action">
+    aria-label="Select {{ entry.src | basename }}" title="Select for bulk action">
 
   {% if is_image_entry(entry) %}
-  <img class="entry-thumb" src="{{ url_for('ui.thumbnail', entry_id=entry.id) }}" alt="thumbnail for {{ entry.src }}">
+  <img class="entry-thumb" src="{{ url_for('ui.thumbnail', entry_id=entry.id) }}" alt="" loading="lazy">
   {% else %}
   <div class="entry-thumb-placeholder">{{ entry.action }}</div>
   {% endif %}
@@ -132,15 +135,15 @@
       <span class="badge badge-manual">Manual</span>
       {% endif %}
     </p>
-    <p class="entry-path">
-      <strong>{{ entry.src | basename }}</strong> will move from
+    <div class="entry-path">
+      <strong>{{ entry.src | basename }}</strong> {% if entry.action == 'delete' %}will be permanently deleted from{% else %}will move from{% endif %}
       <details class="path-disclosure"><summary>{{ (entry.src | short_path) }}</summary><span class="full-path">{{ entry.src }}</span></details>
-    </p>
+    </div>
     {% if entry.dest %}
-    <p class="entry-path">
+    <div class="entry-path">
       to
       <details class="path-disclosure"><summary>{{ (entry.dest | short_path) }}</summary><span class="full-path">{{ entry.dest }}</span></details>
-    </p>
+    </div>
     {% endif %}
     {% endif %}
 

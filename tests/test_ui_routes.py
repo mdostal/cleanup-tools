@@ -2892,7 +2892,7 @@ def test_dashboard_location_tree_branch_uses_short_path_with_disclosure(adapter,
     # operable, not mouse-hover-only (a specific, repeated design-review
     # finding across multiple personas).
     assert 'class="location-branch"' in html
-    assert "Full path:" in html
+    assert "<summary>Full path</summary>" in html
     assert f"<code>{tmp_path}</code>" in html
 
 

@@ -174,10 +174,26 @@
   }
 
   function initTriggerLinks() {
+    var menu = document.querySelector(".plan-menu");
+    if (menu) {
+      document.addEventListener("click", function (event) {
+        if (!menu.contains(event.target)) menu.open = false;
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && menu.open) {
+          menu.open = false;
+          menu.querySelector("summary").focus();
+        }
+      });
+    }
     var links = Array.prototype.slice.call(document.querySelectorAll(".plan-trigger-link"));
     links.forEach(function (link) {
       link.addEventListener("click", function (evt) {
         evt.preventDefault();
+        if (menu && menu.contains(link)) {
+          menu.open = false;
+          menu.querySelector("summary").focus();
+        }
         startTriggerJob(link);
       });
     });
