@@ -160,7 +160,7 @@ def test_dashboard_groups_by_group_key_with_sizes_and_status_counts(adapter, cli
     assert resp.status_code == 200
     html = resp.data.decode()
 
-    # Group "sort:photos": 2 items, 1 MiB + 2 MiB = 3 MiB exactly -> "3.0 MB".
+    # Group "sort:photos": 2 items, 1 MiB + 2 MiB = 3 MiB exactly -> "3.0 MiB".
     # The item count is promoted to its own headline-number element,
     # separate from the "item(s) · N MB" meta text next to it (see
     # dashboard.html's .branch-count) -- so these check the count and the
@@ -168,12 +168,12 @@ def test_dashboard_groups_by_group_key_with_sizes_and_status_counts(adapter, cli
     # substring.
     assert "sort:photos" in html
     assert ">2<" in html
-    assert "3.0 MB" in html
+    assert "3.0 MiB" in html
 
-    # Group "reclaim:os_junk": 1 item, 512 KiB exactly -> "0.5 MB".
+    # Group "reclaim:os_junk": 1 item, 512 KiB exactly -> "512.0 KiB".
     assert "reclaim:os_junk" in html
     assert ">1<" in html
-    assert "0.5 MB" in html
+    assert "512.0 KiB" in html
 
     # Per-status breakdown for the sort:photos group specifically: one
     # pending, one approved -- proving grouping isn't just a flat total.
@@ -2892,7 +2892,7 @@ def test_dashboard_location_tree_branch_uses_short_path_with_disclosure(adapter,
     # operable, not mouse-hover-only (a specific, repeated design-review
     # finding across multiple personas).
     assert 'class="location-branch"' in html
-    assert "<summary>Full path</summary>" in html
+    assert "Full path:" in html
     assert f"<code>{tmp_path}</code>" in html
 
 
@@ -2929,6 +2929,13 @@ def test_approve_reject_undo_buttons_carry_distinct_data_intent(adapter, client,
     risk levels, not a re-skin of the same button three times.
     """
     entry = _make_entry(tmp_path, "a.txt", group_key="sort:misc", status="pending")
+    # Undo is only offered once there is a prior status to return to
+    # (queue.undo() refuses a single-record history).
+    entry.status_history = [
+        {"status": "pending", "timestamp": "2026-01-01T00:00:00+00:00"},
+        {"status": "rejected", "timestamp": "2026-01-01T00:01:00+00:00"},
+        {"status": "pending", "timestamp": "2026-01-01T00:02:00+00:00"},
+    ]
     _seed_queue(adapter, [entry])
 
     html = client.get("/queue").data.decode()
@@ -3664,3 +3671,13 @@ def test_document_and_face_threshold_settings_never_conflated_by_route(adapter, 
     reloaded = config_module.load_config(adapter)
     assert reloaded.semantic_cluster_threshold == 0.9
     assert reloaded.semantic_face_cluster_threshold == 0.2
+
+
+def test_queue_hides_undo_until_an_entry_has_prior_status(adapter, client, tmp_path):
+    entry = _make_entry(tmp_path, "fresh.txt", group_key="sort:misc", status="pending")
+    _seed_queue(adapter, [entry])
+
+    html = client.get("/queue").data.decode()
+    card = html.split(f'data-entry-id="{entry.id}"')[1].split("</div>\n</div>")[0]
+    assert 'data-intent="primary"' in card
+    assert 'data-action="undo"' not in card

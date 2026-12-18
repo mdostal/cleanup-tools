@@ -201,7 +201,12 @@
         var label = document.createElement("span");
         label.className = "label";
         var pct = total > 0 ? Math.round(((d.value || 0) / total) * 100) : 0;
-        label.textContent = (d.label || "ungrouped") + " — " + pct + "% · " + ((d.value || 0) / 1048576).toFixed(1) + " MB";
+        var bytes = d.value || 0;
+        var size = bytes < 1024 ? bytes + " B" :
+          bytes < 1048576 ? Math.round(bytes / 1024) + " KiB" :
+          bytes < 1073741824 ? (bytes / 1048576).toFixed(1) + " MiB" :
+          (bytes / 1073741824).toFixed(1) + " GiB";
+        label.textContent = (d.label || "ungrouped") + " — " + pct + "% · " + size;
         row.appendChild(label);
 
         legend.appendChild(row);

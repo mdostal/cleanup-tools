@@ -62,6 +62,7 @@ h2 { font-size: 1.45rem; line-height: 1.3; margin-bottom: 12px; }
 .group-menu summary, .path-disclosure summary { padding: 10px 0; }
 .bulk-group-item { flex: 1 1 430px; padding: 8px 0; border-top: 1px solid var(--line); }
 .bulk-group-item .badge { margin-right: auto; }
+@media (min-width: 981px) { .bulk-action-bar { position: sticky; top: 0; z-index: 2; background: var(--surface); } }
 .entry-actions form { margin: 0; }
 .entry-body > p:first-child { margin-top: 0; }
 .entry-card:has(.entry-select:checked) { background: var(--accent-soft); }
@@ -92,13 +93,13 @@ h2 { font-size: 1.45rem; line-height: 1.3; margin-bottom: 12px; }
   .wordmark { font-size: 1.05rem; gap: 6px; margin: 0; }
   .wordmark img { width: 28px; height: 28px; }
   .workspace-nav { gap: 2px; padding: 8px 0; }
-  .workspace-nav a.nav-link, .workspace-nav summary { padding: 7px; font-size: .9rem; }
+  .workspace-nav a.nav-link, .workspace-nav summary { padding: 7px 8px; font-size: .88rem; }
   .workspace-nav .nav-link-icon svg, .theme-switcher label { display: none; }
   .theme-switcher { margin: 0; }
   .theme-switcher select { padding: 4px; }
-  .plan-menu { width: 100%; }
+  .plan-menu { width: auto; position: static; }
   .plan-menu summary { color: var(--accent); }
-  .plan-list { position: static; width: 100%; }
+  .plan-list { position: absolute; left: 0; right: 0; width: auto; }
   .page-lead, .breakdown { margin-bottom: 16px; }
   .kickoff-bar, .breakdown > div, .settings-pane, .location-branch, .entry-card { padding: 14px; }
   .kickoff-bar form { gap: 6px 14px; }

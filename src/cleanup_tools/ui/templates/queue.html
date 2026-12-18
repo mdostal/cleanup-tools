@@ -34,28 +34,23 @@
   <span id="bulk-selected-count" aria-live="polite" class="meta">0 selected</span>
 
   {% if group_keys %}
-  <details class="group-menu"><summary>Review by group</summary><div class="bulk-group-actions">
-    {% for g in group_keys %}
-    {% set parsed = parse_group_key(g.group_key) %}
-    <span class="bulk-group-item">
-      <span class="badge" title="{{ g.group_key }}">{{ parsed.bucket or parsed.pipeline or g.group_key }} &middot; {{ parsed.location | short_path }} &middot; {{ g.count }}</span>
-      <form
-        method="post" action="{{ url_for('ui.bulk_approve') }}" style="display:inline;"
-        data-confirm="Approve all {{ g.count }} pending item{{ "s" if g.count != 1 else "" }} in {{ parsed.bucket or parsed.pipeline or g.group_key }} ({{ parsed.location | short_path }})?"
-      >
-        <input type="hidden" name="group_key" value="{{ g.group_key }}">
-        <button type="submit" data-intent="primary" title="Approve every pending entry in {{ g.group_key }}">Approve group</button>
-      </form>
-      <form
-        method="post" action="{{ url_for('ui.bulk_reject') }}" style="display:inline;"
-        data-confirm="Reject all {{ g.count }} pending item{{ "s" if g.count != 1 else "" }} in {{ parsed.bucket or parsed.pipeline or g.group_key }} ({{ parsed.location | short_path }})?"
-      >
-        <input type="hidden" name="group_key" value="{{ g.group_key }}">
-        <button type="submit" data-intent="secondary" title="Reject every pending entry in {{ g.group_key }}">Reject group</button>
-      </form>
-    </span>
-    {% endfor %}
-  </div></details>
+  <details class="group-menu">
+    <summary>Review by group</summary>
+    <form id="group-form" action="{{ url_for('ui.bulk_approve') }}" method="post" class="bulk-group-actions">
+      <label for="review-group">All pending files across pages</label>
+      <select id="review-group" name="group_key" required>
+        <option value="">Choose a group</option>
+        {% for g in group_keys %}
+        {% set parsed = parse_group_key(g.group_key) %}
+        {% set label = parsed.bucket or parsed.pipeline or g.group_key %}
+        {% set scope = "%s pending item%s in %s (%s)"|format(g.count, "" if g.count == 1 else "s", label, parsed.location | short_path) %}
+        <option value="{{ g.group_key }}" data-approve="Approve all {{ scope }}?" data-reject="Reject all {{ scope }}?">{{ label }} · {{ parsed.location | short_path }} · {{ g.count }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" formaction="{{ url_for('ui.bulk_approve') }}" data-group-action="approve" data-intent="primary">Approve group</button>
+      <button type="submit" formaction="{{ url_for('ui.bulk_reject') }}" data-group-action="reject" data-intent="secondary">Reject group</button>
+    </form>
+  </details>
   {% endif %}
 </div>
 {% endif %}
@@ -78,7 +73,7 @@
   {% if is_image_entry(entry) %}
   <img class="entry-thumb" src="{{ url_for('ui.thumbnail', entry_id=entry.id) }}" alt="" loading="lazy">
   {% else %}
-  <div class="entry-thumb-placeholder">{{ entry.action }}</div>
+  {% set fname = entry.src | basename %}<div class="entry-thumb-placeholder" aria-hidden="true">{{ (fname.rsplit('.', 1)[-1] | upper)[:5] if '.' in fname else entry.action }}</div>
   {% endif %}
 
   <div class="entry-body">
@@ -163,6 +158,16 @@
     </details>
     {% endif %}
 
+    {% if entry.action == "move" and entry.dest %}
+    <details class="edit-move">
+      <summary>Edit destination</summary>
+      <form method="post" action="{{ url_for('ui.edit_entry', entry_id=entry.id) }}">
+        <label>Full destination path <input type="text" name="dest" value="{{ entry.dest }}" required></label>
+        <input type="hidden" name="group_key" value="{{ entry.group_key or '' }}">
+        <button type="submit">Save destination</button>
+      </form>
+    </details>
+    {% endif %}
     <div class="entry-actions">
       <form method="post" action="{{ url_for('ui.approve_entry', entry_id=entry.id) }}" data-action="approve">
         <button type="submit" data-intent="primary">Approve</button>
@@ -170,9 +175,11 @@
       <form method="post" action="{{ url_for('ui.reject_entry', entry_id=entry.id) }}" data-action="reject">
         <button type="submit" data-intent="secondary">Reject</button>
       </form>
+      {% if entry.status_history | length > 1 %}
       <form method="post" action="{{ url_for('ui.undo_entry', entry_id=entry.id) }}" data-action="undo">
         <button type="submit" data-intent="ghost">Undo</button>
       </form>
+      {% endif %}
     </div>
   </div>
 </div>

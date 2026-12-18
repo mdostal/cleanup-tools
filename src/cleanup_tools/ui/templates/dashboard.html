@@ -144,18 +144,18 @@
     <summary title="{{ loc.location }}">
       <span class="location-branch-title">{{ loc.location | short_path }}</span>
       <span class="branch-count">{{ loc.count }}</span>
-      <span class="meta">item{{ "s" if loc.count != 1 else "" }} &middot; {{ "%.1f"|format(loc.total_size / 1048576) }} MB</span>
+      <span class="meta">item{{ "s" if loc.count != 1 else "" }} &middot; {{ loc.total_size | filesizeformat(true) }}</span>
     </summary>
     <div class="bucket-list">
       {% if loc.location != "other" %}
-      <details class="full-path-hint"><summary>Full path</summary><code>{{ loc.location }}</code></details>
+      <details class="full-path-hint"><summary>Full path:</summary><code>{{ loc.location }}</code></details>
       {% endif %}
       {% for b in loc.buckets %}
       <div class="bucket-row">
         <div class="bucket-row-header">
           <span class="bucket-label">{{ b.label }}</span>
           <span class="branch-count branch-count-sm">{{ b.count }}</span>
-          <span class="meta">item{{ "s" if b.count != 1 else "" }} &middot; {{ "%.1f"|format(b.total_size / 1048576) }} MB</span>
+          <span class="meta">item{{ "s" if b.count != 1 else "" }} &middot; {{ b.total_size | filesizeformat(true) }}</span>
         </div>
         <div class="bucket-row-badges">
           {% for status, count in b.status_counts.items() %}

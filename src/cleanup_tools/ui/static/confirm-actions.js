@@ -51,6 +51,14 @@
     var form = evt.target;
     var submitter = evt.submitter;
 
+    if (form.id === "group-form") {
+      const group = form.querySelector("select").selectedOptions[0];
+      const action = submitter && submitter.dataset.groupAction;
+      const question = group && group.dataset[action];
+      if (!question || !window.confirm(question)) evt.preventDefault();
+      return;
+    }
+
     if (submitter && submitter.dataset && submitter.dataset.bulkSelectedAction) {
       confirmBulkSelected(evt, submitter);
       return;
