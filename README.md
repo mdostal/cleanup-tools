@@ -1,24 +1,37 @@
-# cleanup-tools
+# Cleanup Tools
 
 <!-- shared:tagline -->
-> Reclaim disk on macOS with dry-run-first cleanup scripts. Free & open source.
+Preview file moves and deletions, sort downloads and reclaim disk space on macOS and Arch Linux.
 <!-- /shared:tagline -->
-<!-- shared:byline -->
-Built by [Mathew Dostal](https://mdostal.com) — fractional CTO, Dostal Technology.
-<!-- /shared:byline -->
 
-Scripts + a plan for going through a cluttered Mac — Documents, Desktop, Downloads, and the sprawl of
-screenshots — and getting it **sorted, arranged, and kept clean**. Built from a real survey (see
-`docs/CLEANUP-PLAN.md`). A side benefit of the file-finder: it also **locates a lost crypto wallet**.
+[Interactive preview](https://mdostal.github.io/cleanup-tools/) · [More tools](https://tools.mdostal.com/) · [Apple silicon download](https://github.com/mdostal/cleanup-tools/releases/latest) (unsigned, see [setup notes](#status))
 
-**[Landing page](https://mdostal.github.io/cleanup-tools/)** ·
-**[Download the macOS app](https://github.com/mdostal/cleanup-tools/releases/latest)** (unsigned —
-see the Tauri section below for the one-time `xattr` step it needs) · CLI: `pip install -e .`
+![Cleanup Tools dashboard showing nine fictional files ready for review, scan choices and storage by group](docs/dashboard.png)
+
+## Install and try a dry run
+
+With Git and Python 3.10 or newer, run these commands in a shell on macOS or Arch Linux.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install git+https://github.com/mdostal/cleanup-tools.git
+
+demo=$(mktemp -d) &&
+  touch "$demo/Trail map.pdf" &&
+  cleanup sort "$demo"
+```
+
+The last command prints a proposed move. It leaves the sample file in place and the approval queue unchanged.
+
+Run `cleanup approve` to open the local dashboard. Choose folders, preview a plan and open **Review Queue**. Select individual files, the current page or an entire group. Approving records a decision. **A matching command with `--from-queue` executes approved actions immediately**, without `--go`. Check the scope first. Undo in History changes a decision before execution and cannot recover deleted files.
+
+Use Settings for guided explanations, search roots, protected master paths, bucket rules, app icons and AI limits. Optional Anthropic suggestions and chat can share file details with the provider. Local topic grouping needs the `semantic` extra on macOS. Grouping photos by person needs `semantic-faces` and separate [model files](scripts/fetch-semantic-face-models.py).
 
 ## Principles
 - **Sort is reversible; delete is not.** Destructive scripts default to **dry-run**; you pass `--go` to act.
 - **Back up masters before deleting.** Never lose the irreplaceable (SMS/family/tax/patent).
-- **Regenerable ≠ precious** — `node_modules`, build caches, Docker layers delete freely.
+- **Check the preview** before deleting build caches, dependency folders or Docker layers.
 - Uncertain files get **staged into buckets/_REVIEW**, never trashed blind.
 
 ## Status
@@ -125,10 +138,9 @@ to the network unless you explicitly click "Propose with AI" or run `propose-ai`
 one sanctioned exception to the "no ambient network calls" rule, and it stays that way: nothing
 else in this tool makes a network call.
 
-**Desktop app packaging is in progress** (`packaging/pyinstaller/`): the Flask UI now freezes into
-a standalone binary via PyInstaller — no Python install required on the end user's machine — as
-the first step toward a real double-clickable app (Tauri, macOS + Arch Linux) instead of
-`cleanup approve` typed into a terminal. Build it with
+**Desktop app packaging** (`packaging/pyinstaller/`): the Flask UI now freezes into
+a standalone binary via PyInstaller — no Python install required on the end user's machine — for
+the Tauri desktop app on macOS and Arch Linux. Build it with
 `pip install -e '.[build]' && pyinstaller packaging/pyinstaller/cleanup_ui.spec`; smoke-test the
 result with `python3 scripts/smoke_test_sidecar.py <path-to-binary>`. Ships as a directory
 (`--onedir`, the default), not a single file — a single-file build was measured to leave an

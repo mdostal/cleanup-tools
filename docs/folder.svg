@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 374" fill="none">
+  <defs>
+    <linearGradient id="cover" x2=".8" y2="1"><stop stop-color="#ffbd66"/><stop offset="1" stop-color="#e87a38"/></linearGradient>
+    <pattern id="lines" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="#b3501f" opacity=".18"/></pattern>
+  </defs>
+  <ellipse cx="265" cy="338" rx="195" ry="14" fill="#9b5c2c" opacity=".15"/>
+  <g stroke="#482f24" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="rotate(-5 268 215)">
+      <path d="M86 302V98q0-12 13-12h109l21 24h179q12 0 12 13v179q0 16-16 16H102q-16 0-16-16Z" fill="#c56030"/>
+      <path d="M108 98h66" stroke="#ffcf89"/>
+      <g transform="rotate(-9 220 190)">
+        <rect x="130" y="43" width="165" height="211" rx="7" fill="#fffaf0"/>
+        <path d="M154 70h74m-74 21h113m-113 15h113m-113 15h82" stroke="#724d39"/>
+        <path d="M164 54V32q0-14 11-14t11 14v38q0 8-7 8t-7-8V34" stroke="#a24221"/>
+      </g>
+      <g transform="rotate(15 325 150)">
+        <rect x="266" y="44" width="145" height="172" rx="5" fill="#fffaf0"/>
+        <path d="M278 57h121v120H278z" fill="#ffda9e"/>
+        <circle cx="359" cy="87" r="15" fill="#e57237" stroke="none"/>
+        <path d="M278 148l44-47 21 28 17-15 39 39v24H278z" fill="#5a9486"/>
+        <path d="M278 164l33-17 26 8 31-19 31 17v24H278z" fill="#20584a"/>
+      </g>
+      <path d="M85 305l18-132q2-13 16-13h99l23 23h198q15 0 13 14l-18 111q-2 13-16 13H101q-18 0-16-16Z" fill="url(#cover)"/>
+      <path d="M88 299l340-57-8 65H87z" fill="url(#lines)" stroke="none"/>
+      <path d="M116 174h94l23 22h201" stroke="#ffdb9d"/>
+      <rect x="132" y="216" width="110" height="48" rx="5" fill="#ffedca"/>
+      <path d="M147 233h46m-46 14h77"/>
+      <circle cx="400" cy="280" r="50" fill="#fff9e9"/>
+      <circle cx="400" cy="280" r="41" fill="#20584a"/>
+      <path d="M380 281l14 14 27-31" stroke="#fff9e9" stroke-width="8"/>
+    </g>
+    <path d="M36 118h28m-14-14v28m396-77h26m-13-13v26M52 261h15m-7-8v16" stroke="#b4592c"/>
+  </g>
+</svg>
