@@ -4,6 +4,10 @@
 {% block content %}
 <h1>Review Queue <span class="heading-detail">({{ total_pending }} pending)</span></h1>
 
+{% set decided = request.args.get("decided") %}
+{% if decided in ("approved", "rejected") %}
+<div class="flash" role="status">One item {{ decided }}. Change your mind in <a href="{{ url_for('ui.history_view') }}">History</a>.</div>
+{% endif %}
 <p class="meta">Approval saves a decision. Files stay in place until you run the matching CLI command with <code>--from-queue</code>.</p>
 {% if entries %}
 <p class="kbd-hint">

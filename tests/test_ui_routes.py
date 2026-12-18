@@ -1235,6 +1235,28 @@ def test_queue_view_lists_only_pending_entries(adapter, client, tmp_path):
 # ---------------------------------------------------------------------------
 
 
+def test_queue_confirms_a_decision_after_approve_and_reject(adapter, client, tmp_path):
+    entries = []
+    for name in ("a.txt", "b.txt", "c.txt"):
+        f = tmp_path / name
+        f.write_text(name)
+        entries.append(QueueEntry(action="move", src=str(f), dest="", status="pending"))
+    _seed_queue(adapter, entries)
+
+    approved = client.post(f"/queue/{entries[0].id}/approve")
+    assert approved.headers["Location"].endswith("/queue?decided=approved")
+    page = client.get(approved.headers["Location"]).data.decode()
+    assert 'role="status"' in page and "One item approved." in page
+
+    rejected = client.post(f"/queue/{entries[1].id}/reject")
+    page = client.get(rejected.headers["Location"]).data.decode()
+    assert "One item rejected." in page
+
+    # Unknown values never render; the plain queue shows no confirmation.
+    assert "One item" not in client.get("/queue?decided=<b>x</b>").data.decode()
+    assert "One item" not in client.get("/queue").data.decode()
+
+
 def test_approve_updates_status_and_reflects_on_next_load(adapter, client, tmp_path):
     f = tmp_path / "a.txt"
     f.write_text("a")
