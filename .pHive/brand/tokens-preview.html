@@ -1,0 +1,115 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Cleanup Tools · Brand</title><style>body{font:1rem/1.55 system-ui;background:#f6f3ec;color:#24201c;margin:5vw auto;width:min(90%,1080px)}h1,h2{font-family:Georgia,serif}h1{font-size:3rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:1rem}article,pre{padding:1rem;background:#fffefa;border-radius:12px;overflow:auto}b{display:block;margin:.5rem 0}i{display:inline-block;vertical-align:middle;background:#963816;margin:0 .5rem .5rem 0;color:white;font:600 16px system-ui;text-align:center}a{color:#963816}img{vertical-align:middle;margin-right:1rem}</style><body><h1>Cleanup Tools · Tokens</h1><h2>Colors</h2><div class="grid"><article><div style="background:#963816;height:120px"></div><b>Kiln · primary</b>#963816 · RGB (150, 56, 22)<br>CMYK 0, 63, 85, 41<br>PMS unassigned<p>Primary action and active route</p>White 7.31∶1 · Black 2.87∶1</article><article><div style="background:#105642;height:120px"></div><b>Pine · secondary</b>#105642 · RGB (16, 86, 66)<br>CMYK 81, 0, 23, 66<br>PMS unassigned<p>Confirmed state</p>White 8.64∶1 · Black 2.43∶1</article><article><div style="background:#24201c;height:120px"></div><b>Graphite · neutral</b>#24201c · RGB (36, 32, 28)<br>CMYK 0, 11, 22, 86<br>PMS unassigned<p>Body text</p>White 16.17∶1 · Black 1.30∶1</article><article><div style="background:#fffefa;height:120px"></div><b>Paper · surface</b>#fffefa · RGB (255, 254, 250)<br>CMYK 0, 0, 2, 0<br>PMS unassigned<p>Reading surface</p>White 1.01∶1 · Black 20.81∶1</article><article><div style="background:#f6f3ec;height:120px"></div><b>Linen · background</b>#f6f3ec · RGB (246, 243, 236)<br>CMYK 0, 1, 4, 4<br>PMS unassigned<p>Workspace</p>White 1.11∶1 · Black 18.95∶1</article><article><div style="background:#ffda9e;height:120px"></div><b>Apricot · highlight</b>#ffda9e · RGB (255, 218, 158)<br>CMYK 0, 15, 38, 0<br>PMS unassigned<p>Folder illustration</p>White 1.33∶1 · Black 15.77∶1</article></div><h2>Typography</h2><p>Local fonts keep the desktop app offline. Georgia falls back to serif.</p><div class="grid"><article style="font-family:Georgia,serif">Georgia,serif<p style="font-weight:400">Aa 400 · Review the proposed moves.</p><p style="font-weight:600">Aa 600 · Review the proposed moves.</p><p style="font-weight:700">Aa 700 · Review the proposed moves.</p></article><article style="font-family:system-ui">system-ui<p style="font-weight:400">Aa 400 · Review the proposed moves.</p><p style="font-weight:600">Aa 600 · Review the proposed moves.</p><p style="font-weight:700">Aa 700 · Review the proposed moves.</p></article></div><div style="font-size:14px">scale-sm · 14px</div><div style="font-size:16px">scale-base · 16px</div><div style="font-size:20px">scale-lg · 20px</div><div style="font-size:26px">scale-xl · 26px</div><div style="font-size:36px">scale-2xl · 36px</div><div style="font-size:52px">scale-3xl · 52px</div><h2>Spacing and radius</h2><i style="width:4px;height:4px"></i>4px <i style="width:8px;height:8px"></i>8px <i style="width:12px;height:12px"></i>12px <i style="width:16px;height:16px"></i>16px <i style="width:24px;height:24px"></i>24px <i style="width:32px;height:32px"></i>32px <i style="width:48px;height:48px"></i>48px <i style="width:64px;height:64px"></i>64px <p><i style="padding:24px;border-radius:6px">6px</i><i style="padding:24px;border-radius:12px">12px</i><i style="padding:24px;border-radius:20px">20px</i></p><details><summary>Copy tokens.json</summary><pre>{
+  "color": {
+    "primary": {
+      "value": "#963816",
+      "type": "color"
+    },
+    "secondary": {
+      "value": "#105642",
+      "type": "color"
+    },
+    "neutral": {
+      "value": "#24201c",
+      "type": "color"
+    },
+    "surface": {
+      "value": "#fffefa",
+      "type": "color"
+    },
+    "background": {
+      "value": "#f6f3ec",
+      "type": "color"
+    },
+    "highlight": {
+      "value": "#ffda9e",
+      "type": "color"
+    }
+  },
+  "typography": {
+    "font-heading": {
+      "value": "Georgia",
+      "type": "fontFamily"
+    },
+    "font-body": {
+      "value": "system-ui",
+      "type": "fontFamily"
+    },
+    "font-mono": {
+      "value": "ui-monospace",
+      "type": "fontFamily"
+    },
+    "scale-sm": {
+      "value": "14px",
+      "type": "dimension"
+    },
+    "scale-base": {
+      "value": "16px",
+      "type": "dimension"
+    },
+    "scale-lg": {
+      "value": "20px",
+      "type": "dimension"
+    },
+    "scale-xl": {
+      "value": "26px",
+      "type": "dimension"
+    },
+    "scale-2xl": {
+      "value": "36px",
+      "type": "dimension"
+    },
+    "scale-3xl": {
+      "value": "52px",
+      "type": "dimension"
+    }
+  },
+  "spacing": {
+    "1": {
+      "value": "4px",
+      "type": "dimension"
+    },
+    "2": {
+      "value": "8px",
+      "type": "dimension"
+    },
+    "3": {
+      "value": "12px",
+      "type": "dimension"
+    },
+    "4": {
+      "value": "16px",
+      "type": "dimension"
+    },
+    "6": {
+      "value": "24px",
+      "type": "dimension"
+    },
+    "8": {
+      "value": "32px",
+      "type": "dimension"
+    },
+    "12": {
+      "value": "48px",
+      "type": "dimension"
+    },
+    "16": {
+      "value": "64px",
+      "type": "dimension"
+    }
+  },
+  "border-radius": {
+    "small": {
+      "value": "6px",
+      "type": "dimension"
+    },
+    "medium": {
+      "value": "12px",
+      "type": "dimension"
+    },
+    "large": {
+      "value": "20px",
+      "type": "dimension"
+    }
+  }
+}
+</pre></details></body></html>

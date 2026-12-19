@@ -88,12 +88,12 @@
           {% for rule in user_bucket_rules %}
           <tr>
             <form method="post" action="{{ url_for('ui.edit_bucket_rule', index=loop.index0) }}">
-              <td><input type="text" name="extensions" value="{{ rule.extensions | join(', ') }}" size="18"></td>
-              <td><input type="text" name="bucket" value="{{ rule.bucket }}" size="12"></td>
-              <td><input type="text" name="filename_pattern" value="{{ rule.filename_pattern or '' }}" size="14"></td>
+              <td><input type="text" name="extensions" aria-label="Extensions" value="{{ rule.extensions | join(', ') }}" size="18"></td>
+              <td><input type="text" name="bucket" aria-label="Bucket name" value="{{ rule.bucket }}" size="12"></td>
+              <td><input type="text" name="filename_pattern" aria-label="Filename pattern" value="{{ rule.filename_pattern or '' }}" size="14"></td>
               <td>
-                <button type="submit" formaction="{{ url_for('ui.move_bucket_rule', index=loop.index0) }}" name="direction" value="up" {% if loop.first %}disabled{% endif %}>&uarr;</button>
-                <button type="submit" formaction="{{ url_for('ui.move_bucket_rule', index=loop.index0) }}" name="direction" value="down" {% if loop.last %}disabled{% endif %}>&darr;</button>
+                <button type="submit" formaction="{{ url_for('ui.move_bucket_rule', index=loop.index0) }}" name="direction" aria-label="Move rule up" value="up" {% if loop.first %}disabled{% endif %}>&uarr;</button>
+                <button type="submit" formaction="{{ url_for('ui.move_bucket_rule', index=loop.index0) }}" name="direction" aria-label="Move rule down" value="down" {% if loop.last %}disabled{% endif %}>&darr;</button>
               </td>
               <td>
                 <button type="submit" data-intent="primary">Save</button>
@@ -109,9 +109,9 @@
       {% endif %}
 
       <form method="post" action="{{ url_for('ui.add_bucket_rule') }}" class="settings-add-form">
-        <input type="text" name="extensions" placeholder="Extensions (e.g. log, txt)" required>
-        <input type="text" name="bucket" placeholder="Bucket name" required>
-        <input type="text" name="filename_pattern" placeholder="Filename pattern (optional)">
+        <input type="text" name="extensions" aria-label="Extensions" placeholder="Extensions (e.g. log, txt)" required>
+        <input type="text" name="bucket" aria-label="Bucket name" placeholder="Bucket name" required>
+        <input type="text" name="filename_pattern" aria-label="Filename pattern" placeholder="Filename pattern (optional)">
         <button type="submit" data-intent="primary">Add rule</button>
       </form>
 
@@ -155,7 +155,7 @@
       <p class="meta">No search roots configured yet.</p>
       {% endif %}
       <form method="post" action="{{ url_for('ui.add_search_root') }}" class="settings-add-form">
-        <input type="text" name="path" placeholder="/absolute/path/to/a/location" required>
+        <input type="text" name="path" aria-label="New search folder" placeholder="/absolute/path/to/a/location" required>
         <button type="submit" data-intent="primary">Add location</button>
       </form>
     </section>
@@ -198,7 +198,7 @@
       <p class="meta">No master paths configured yet.</p>
       {% endif %}
       <form method="post" action="{{ url_for('ui.add_master_path') }}" class="settings-add-form">
-        <input type="text" name="path" placeholder="/absolute/path/to/protect" required>
+        <input type="text" name="path" aria-label="New protected path" placeholder="/absolute/path/to/protect" required>
         <label class="kickoff-option"><input type="checkbox" name="backed_up"> Already backed up</label>
         <button type="submit" data-intent="primary">Add master path</button>
       </form>

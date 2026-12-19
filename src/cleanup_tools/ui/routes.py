@@ -1119,7 +1119,7 @@ def approve_entry(entry_id):
         abort(404, description=str(exc))
     except TimeoutError:
         abort(503, description=QUEUE_BUSY_MESSAGE)
-    return redirect(url_for("ui.queue_view"))
+    return redirect(url_for("ui.queue_view", decided="approved"))
 
 
 @bp.route("/queue/<entry_id>/reject", methods=["POST"])
@@ -1130,7 +1130,7 @@ def reject_entry(entry_id):
         abort(404, description=str(exc))
     except TimeoutError:
         abort(503, description=QUEUE_BUSY_MESSAGE)
-    return redirect(url_for("ui.queue_view"))
+    return redirect(url_for("ui.queue_view", decided="rejected"))
 
 
 # ---------------------------------------------------------------------------

@@ -113,26 +113,38 @@
       transcript.scrollTop = transcript.scrollHeight;
     }
 
+    var retry = document.getElementById("chat-retry");
+    retry.addEventListener("click", startConversation);
+    startConversation();
+
     // Create the conversation as soon as the page is ready -- a fresh
     // conversation_id per page load, matching the "in-memory, ephemeral"
     // design (chat/state.py never persists across a process restart, so
     // there is nothing meaningful to resume across page loads either).
-    fetch("/chat/new", { method: "POST", headers: { Accept: "application/json" } })
-      .then(function (resp) {
-        if (!resp.ok) {
-          throw new Error("HTTP " + resp.status);
-        }
-        return resp.json();
-      })
-      .then(function (payload) {
-        conversationId = payload.conversation_id;
-        turnCap = payload.turn_cap;
-        turnCount = 0;
-        renderTurnCounter();
-      })
-      .catch(function (err) {
-        setStatus("Could not start a conversation: " + err.message, true);
-      });
+    function startConversation() {
+      retry.hidden = true;
+      setInputEnabled(false);
+      setStatus("Connecting to local chat…");
+      fetch("/chat/new", { method: "POST", headers: { Accept: "application/json" } })
+        .then(function (resp) {
+          if (!resp.ok) {
+            throw new Error("HTTP " + resp.status);
+          }
+          return resp.json();
+        })
+        .then(function (payload) {
+          setInputEnabled(true);
+          setStatus("");
+          conversationId = payload.conversation_id;
+          turnCap = payload.turn_cap;
+          turnCount = 0;
+          renderTurnCounter();
+        })
+        .catch(function () {
+          setStatus("Chat couldn’t connect. Check the local app and try again. You can still review files in the queue.", true);
+          retry.hidden = false;
+        });
+    }
 
     function pollTurn(jobId, assistantBubble) {
       fetch("/chat/status/" + jobId, { headers: { Accept: "application/json" } })

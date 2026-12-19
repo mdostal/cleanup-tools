@@ -18,7 +18,7 @@ readme = "README.md"
 dependencies = ["PyYAML", "Flask", "Pillow", "anthropic", "numpy"]
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = ["pytest", "httpx"]
 # Build-time only -- needed to freeze packaging/pyinstaller/cleanup_ui.spec
 # into a standalone binary (see that spec file's docstring). NOT a runtime
 # dependency: end users of the frozen binary never need Python or these
@@ -64,3 +64,6 @@ cleanup = "cleanup_tools.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"cleanup_tools.ui" = ["templates/*.html", "static/*.js", "static/*.css", "static/icon-choices/*.png"]

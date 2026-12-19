@@ -1,468 +1,130 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>cleanup-tools — small, sharp tools for a cluttered Mac</title>
-<meta name="description" content="Free, open-source, dry-run-first tools to survey, sort, and reclaim disk space on a cluttered Mac — plus a leak-proof crypto wallet finder. From Mathew Dostal.">
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" type="image/png" href="favicon.png">
-<meta property="og:title" content="cleanup-tools">
-<meta property="og:description" content="Small, sharp tools. Free and open. Reclaim disk on macOS with dry-run-first cleanup scripts.">
-<meta property="og:image" content="og-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --bg: #0b0d11;
-    --surface: #12151b;
-    --surface-raised: #171b22;
-    --border: #262b34;
-    --text: #e7e9ee;
-    --text-muted: #939aab;
-    --accent: #3fe0c5;
-    --accent-dim: #1f4e47;
-    --warm: #eab058;
-    --danger: #e2685a;
-    --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 12px 32px rgba(0,0,0,0.35);
-    --radius: 14px;
-    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    --sans: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif;
-  }
-
-  @media (prefers-color-scheme: light) {
-    :root {
-      --bg: #f6f4ee;
-      --surface: #ffffff;
-      --surface-raised: #fdfcf9;
-      --border: #e4e0d4;
-      --text: #1d1b17;
-      --text-muted: #6d6a61;
-      --accent: #0f8f7c;
-      --accent-dim: #d6efe9;
-      --warm: #b3691f;
-      --danger: #b3392c;
-      --shadow: 0 1px 2px rgba(29,27,23,0.05), 0 12px 32px rgba(29,27,23,0.08);
-    }
-  }
-
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--sans);
-    line-height: 1.55;
-    -webkit-font-smoothing: antialiased;
-  }
-  a { color: var(--accent); }
-  code, .mono { font-family: var(--mono); }
-
-  .wrap { max-width: 60rem; margin: 0 auto; padding: 0 1.5rem; }
-
-  /* ---------- nav ---------- */
-  nav.top {
-    position: sticky; top: 0; z-index: 10;
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--border);
-  }
-  nav.top .wrap { display: flex; align-items: center; justify-content: space-between; padding-top: 0.85rem; padding-bottom: 0.85rem; max-width: 64rem; }
-  .brand { display: flex; align-items: center; gap: 0.55rem; font-family: var(--mono); font-weight: 700; font-size: 1rem; color: var(--text); text-decoration: none; }
-  .brand img { width: 26px; height: 26px; border-radius: 7px; }
-  nav.top ul { list-style: none; display: flex; gap: 1.4rem; margin: 0; padding: 0; font-size: 0.88rem; }
-  nav.top a.navlink { color: var(--text-muted); text-decoration: none; }
-  nav.top a.navlink:hover { color: var(--text); }
-
-  /* ---------- hero ---------- */
-  header.hero { padding: 4.5rem 0 3rem; max-width: 64rem; margin: 0 auto; }
-  .eyebrow {
-    font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase;
-    color: var(--accent); margin: 0 0 1rem; display: flex; align-items: center; gap: 0.5rem;
-  }
-  .eyebrow::before { content: "$"; opacity: 0.6; }
-  h1 { font-size: clamp(2.1rem, 5vw, 3.1rem); line-height: 1.08; margin: 0 0 1.1rem; text-wrap: balance; letter-spacing: -0.015em; font-weight: 700; }
-  h1 .accent { color: var(--accent); }
-  .lede { color: var(--text-muted); font-size: 1.12rem; max-width: 38rem; margin: 0 0 2rem; }
-  .lede strong { color: var(--text); }
-
-  .cta-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 0.9rem; }
-  .meta-note { color: var(--text-muted); font-size: 0.82rem; margin: 0 0 2rem; }
-  .meta-note code { font-family: var(--mono); }
-  .btn {
-    font-family: var(--sans); font-weight: 600; font-size: 0.92rem; text-decoration: none;
-    padding: 0.7rem 1.15rem; border-radius: 10px; display: inline-flex; align-items: center; gap: 0.5rem;
-    border: 1px solid transparent; transition: transform 0.12s ease;
-  }
-  .btn:hover { transform: translateY(-1px); }
-  .btn.primary { background: var(--accent); color: #06201b; }
-  .btn.ghost { background: var(--surface); color: var(--text); border-color: var(--border); }
-
-  .install {
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 1rem 1.15rem; font-family: var(--mono); font-size: 0.88rem; color: var(--text);
-    display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: 34rem;
-    box-shadow: var(--shadow);
-  }
-  .install .cmd { overflow-x: auto; white-space: pre; }
-  .install .cmd .prompt { color: var(--text-muted); }
-  .copy-btn {
-    font-family: var(--sans); font-size: 0.78rem; font-weight: 600; color: var(--text-muted);
-    background: transparent; border: 1px solid var(--border); border-radius: 7px; padding: 0.35rem 0.6rem;
-    cursor: pointer; flex-shrink: 0;
-  }
-  .copy-btn:hover { color: var(--text); border-color: var(--text-muted); }
-
-  /* ---------- sections ---------- */
-  section { padding: 3.25rem 0; border-top: 1px solid var(--border); }
-  section .wrap { max-width: 64rem; }
-  h2 { font-size: 1.5rem; margin: 0 0 0.4rem; letter-spacing: -0.01em; }
-  .section-sub { color: var(--text-muted); margin: 0 0 2rem; max-width: 40rem; }
-
-  /* ---------- workflow ---------- */
-  .workflow-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.1rem; }
-  .workflow-step {
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 1.3rem 1.3rem 1.2rem; box-shadow: var(--shadow); position: relative;
-  }
-  .workflow-num {
-    font-family: var(--mono); font-size: 0.78rem; color: var(--accent); letter-spacing: 0.04em;
-    display: block; margin-bottom: 0.5rem;
-  }
-  .workflow-step h3 { margin: 0 0 0.5rem; font-size: 1.05rem; }
-  .workflow-step p { margin: 0 0 0.85rem; color: var(--text-muted); font-size: 0.88rem; }
-  .workflow-step code {
-    display: block; font-size: 0.78rem; background: var(--surface-raised); border: 1px solid var(--border);
-    border-radius: 7px; padding: 0.45rem 0.6rem; color: var(--text); overflow-x: auto;
-  }
-  @media (min-width: 900px) {
-    .workflow-steps { grid-template-columns: repeat(4, 1fr); }
-  }
-
-  /* ---------- tool grid ---------- */
-  .tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
-  .tool-card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 1.25rem 1.3rem; box-shadow: var(--shadow);
-  }
-  .tool-card .badge {
-    font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.03em; color: var(--accent);
-    background: var(--accent-dim); display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px;
-    margin-bottom: 0.7rem;
-  }
-  .tool-card .badge.destructive { color: var(--danger); background: color-mix(in srgb, var(--danger) 18%, transparent); }
-  .tool-card h3 { margin: 0 0 0.4rem; font-size: 1.02rem; }
-  .tool-card p { margin: 0 0 0.85rem; color: var(--text-muted); font-size: 0.9rem; }
-  .tool-card code {
-    display: block; font-size: 0.8rem; background: var(--surface-raised); border: 1px solid var(--border);
-    border-radius: 7px; padding: 0.5rem 0.65rem; color: var(--text); overflow-x: auto;
-  }
-
-  /* ---------- app ---------- */
-  .app-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 2.5rem; align-items: center; }
-  @media (max-width: 720px) { .app-grid { grid-template-columns: 1fr; } }
-  .app-copy ul { list-style: none; margin: 1.2rem 0 0; padding: 0; display: grid; gap: 0.7rem; }
-  .app-copy li { display: flex; gap: 0.6rem; font-size: 0.94rem; color: var(--text-muted); }
-  .app-copy li::before { content: "→"; color: var(--accent); flex-shrink: 0; }
-  .app-copy li strong { color: var(--text); }
-  .theme-dots { display: flex; gap: 0.5rem; margin-top: 1.3rem; }
-  .theme-dot { display: flex; align-items: center; gap: 0.4rem; font-family: var(--mono); font-size: 0.72rem; color: var(--text-muted); }
-  .swatch { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--border); }
-
-  .mock {
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-    box-shadow: var(--shadow); overflow: hidden;
-  }
-  .mock-bar { display: flex; gap: 0.4rem; padding: 0.7rem 0.9rem; border-bottom: 1px solid var(--border); }
-  .mock-bar span { width: 9px; height: 9px; border-radius: 50%; background: var(--border); }
-  .mock-body { padding: 1.1rem 1.1rem 1.3rem; }
-  .mock-stat-row { display: flex; gap: 0.6rem; margin-bottom: 1rem; }
-  .mock-stat { flex: 1; background: var(--surface-raised); border: 1px solid var(--border); border-radius: 9px; padding: 0.55rem 0.7rem; }
-  .mock-stat b { display: block; font-size: 1.15rem; font-family: var(--mono); }
-  .mock-stat span { font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
-  .mock-row { display: flex; align-items: center; justify-content: space-between; padding: 0.55rem 0; border-bottom: 1px solid var(--border); font-size: 0.82rem; }
-  .mock-row:last-child { border-bottom: none; }
-  .mock-pill { font-family: var(--mono); font-size: 0.68rem; padding: 0.15rem 0.5rem; border-radius: 999px; background: var(--accent-dim); color: var(--accent); }
-
-  /* ---------- principles ---------- */
-  .principles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.1rem; }
-  .principle { padding-left: 1rem; border-left: 2px solid var(--accent); }
-  .principle h4 { margin: 0 0 0.35rem; font-size: 0.95rem; }
-  .principle p { margin: 0; color: var(--text-muted); font-size: 0.86rem; }
-
-  /* ---------- support ---------- */
-  .support-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; }
-  .support-card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 1.1rem 1.2rem; text-decoration: none; color: var(--text); box-shadow: var(--shadow);
-    display: block; transition: border-color 0.12s ease;
-  }
-  .support-card:hover { border-color: var(--accent); }
-  .support-card .label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-family: var(--mono); margin-bottom: 0.4rem; }
-  .support-card .title { font-weight: 600; font-size: 0.98rem; margin-bottom: 0.25rem; }
-  .support-card .desc { font-size: 0.84rem; color: var(--text-muted); }
-
-  footer { padding: 2.5rem 0 3.5rem; border-top: 1px solid var(--border); }
-  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; align-items: center; max-width: 64rem; }
-  footer p { margin: 0; color: var(--text-muted); font-size: 0.85rem; }
-  footer .tagline { font-family: var(--mono); font-style: italic; }
-
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    .btn, .support-card { transition: none; }
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Cleanup Tools · Review file changes before you run them</title>
+  <meta name="description" content="Sort downloads, find duplicates and reclaim disk space on macOS and Arch Linux. Preview each change in the local app or Python CLI.">
+  <meta property="og:title" content="Cleanup Tools">
+  <meta property="og:image" content="https://mdostal.github.io/cleanup-tools/og-icon.png">
+  <link rel="icon" href="favicon.png">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="site.css">
+  <script src="demo.js" defer></script>
 </head>
-<body>
-
-<nav class="top">
-  <div class="wrap">
-    <a class="brand" href="#top"><img src="favicon.png" alt=""> cleanup-tools</a>
-    <ul>
-      <li><a class="navlink" href="#workflow">How it works</a></li>
-      <li><a class="navlink" href="#tools">Tools</a></li>
-      <li><a class="navlink" href="#app">Desktop app</a></li>
-      <li><a class="navlink" href="#principles">Principles</a></li>
-      <li><a class="navlink" href="#support">Support</a></li>
-      <li><a class="navlink" href="https://github.com/mdostal/cleanup-tools">GitHub</a></li>
-    </ul>
-  </div>
-</nav>
-
-<header class="hero" id="top">
-  <div class="wrap">
-    <p class="eyebrow">cleanup-tools · macOS · free &amp; open source</p>
-    <h1>Small, sharp tools.<br><span class="accent">Free and open.</span></h1>
-    <p class="lede">
-      Open-source utilities I build, use, and wire into <strong>Pantheon</strong> — an agent layer
-      that can pull any of them in. If they're useful and folks want more, I'll keep shipping them.
-      This one <strong>cleans</strong> the junk off a cluttered Mac, <strong>organizes</strong> what's
-      left into sane buckets, gives you a real queue to <strong>sort</strong> through and decide on,
-      then — only if you want it — brings in <strong>AI to propose a bucket for what's left over</strong>
-      and stages that back into the same queue to review. Dry-run first, always. As a side effect of
-      the same file-finder, it also <strong>locates a lost crypto wallet</strong>.
-    </p>
-    <div class="cta-row">
-      <a class="btn primary" href="https://github.com/mdostal/cleanup-tools/releases/latest">Download for macOS</a>
-      <a class="btn ghost" href="https://github.com/mdostal/cleanup-tools">View on GitHub</a>
-      <a class="btn ghost" href="#workflow">See how it works ↓</a>
-    </div>
-    <p class="meta-note">Apple Silicon, unsigned — the download page explains the one-time <code>xattr</code> step. Prefer the CLI? <code>pip install -e .</code> below.</p>
-    <div class="install">
-      <div class="cmd"><span class="prompt">$ </span>pip install -e . <span class="prompt">&amp;&amp;</span> cleanup survey</div>
-      <button class="copy-btn" data-copy="pip install -e . && cleanup survey" onclick="copyInstall(this)">Copy</button>
-    </div>
-  </div>
-</header>
-
-<section id="workflow">
-  <div class="wrap">
-    <h2>How it works</h2>
-    <p class="section-sub">
-      Four steps, each one a real command, each one previewed before it acts. Stop after any of
-      them — the AI step is entirely optional and off unless you ask for it.
-    </p>
-    <div class="workflow-steps">
-      <div class="workflow-step">
-        <span class="workflow-num">01</span>
-        <h3>Clean</h3>
-        <p>Reclaim the junk that costs disk, not memories — <code>node_modules</code>, build caches, Docker layers, OS cruft. Instant GB back, dry-run first.</p>
-        <code>cleanup reclaim --go</code>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <strong class="brand"><img src="favicon.png" alt="" width="38" height="38">Cleanup Tools</strong>
+    <nav aria-label="Main">
+      <a href="#preview">Try it</a><a href="#tools">Tools</a><a href="#privacy">Privacy</a><a href="#quickstart">Quickstart</a>
+      <a href="https://github.com/mdostal/cleanup-tools">GitHub ↗</a>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">macOS &amp; Arch Linux · Open source</p>
+        <h1>Clean up files.<br><em>Keep the final say.</em></h1>
+        <p>Sort downloads, spot duplicates and reclaim disk space. Preview the changes in a local app or the terminal before you move or delete a file.</p>
+        <div class="actions"><a class="button" href="#quickstart">Get started ↓</a><a href="#preview">Try the review queue</a></div>
       </div>
-      <div class="workflow-step">
-        <span class="workflow-num">02</span>
-        <h3>Organize</h3>
-        <p>Bucket what's left by type — screenshots, installers, pdfs, photos, videos, archives, docs — so a wall of loose files becomes a handful of folders.</p>
-        <code>cleanup sort --go</code>
+      <img src="folder.svg" width="520" height="374" alt="">
+    </section>
+    <section id="preview" aria-labelledby="demo-title">
+      <div class="intro">
+        <p class="eyebrow">Interactive preview</p>
+        <h2 id="demo-title">Make a call on a file.</h2>
+        <p>Try approving or rejecting a proposed move. This example uses fictional files and has no access to your device.</p>
       </div>
-      <div class="workflow-step">
-        <span class="workflow-num">03</span>
-        <h3>Sort &amp; review</h3>
-        <p>Everything staged above lands in a queue, not straight in the trash. Triage it — approve, reject, or undo, one at a time or in bulk — before anything runs.</p>
-        <code>cleanup approve</code>
-      </div>
-      <div class="workflow-step">
-        <span class="workflow-num">04</span>
-        <h3>AI-assisted resort</h3>
-        <p>Whatever's still ambiguous after step 2 can go through an optional AI pass — filename only, never file contents — which proposes a bucket and stages it back into the <em>same</em> review queue from step 3. You still approve every move.</p>
-        <code>cleanup propose-ai</code>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="tools">
-  <div class="wrap">
-    <h2>Browse the tools</h2>
-    <p class="section-sub">
-      One CLI, several sharp commands — each does one job, previews before it acts, and stages
-      anything destructive into a review queue rather than touching your files blind.
-    </p>
-    <div class="tools">
-      <article class="tool-card">
-        <span class="badge">read-only</span>
-        <h3>survey</h3>
-        <p>The read-only snapshot: disk usage, top-level dir sizes, node_modules total, Downloads type histogram, screenshot count. Always the first step.</p>
-        <code>cleanup survey</code>
-      </article>
-      <article class="tool-card">
-        <span class="badge">dry-run default</span>
-        <h3>sort</h3>
-        <p>Buckets Downloads by type — screenshots, installers, pdfs, photos, videos, archives, docs — into <code>_sorted/</code>. Non-destructive: moves within the same folder.</p>
-        <code>cleanup sort --go</code>
-      </article>
-      <article class="tool-card">
-        <span class="badge destructive">dry-run default</span>
-        <h3>reclaim</h3>
-        <p>Deletes regenerable junk — node_modules, build caches, Docker layers, OS cruft. Refuses to touch any configured master path until it's marked backed up.</p>
-        <code>cleanup reclaim --go</code>
-      </article>
-      <article class="tool-card">
-        <span class="badge">read-only</span>
-        <h3>find-wallets</h3>
-        <p>Scans for crypto-wallet artifacts by filename and content signature. Prints <em>paths and match type only</em> — matched secret content never appears in output, by construction.</p>
-        <code>cleanup find-wallets</code>
-      </article>
-      <article class="tool-card">
-        <span class="badge">read-only</span>
-        <h3>dedupe</h3>
-        <p>Finds duplicate files via a two-stage size-then-hash filter, full uncapped SHA-256. Lists candidates for you to remove — never deletes on its own.</p>
-        <code>cleanup dedupe ~/Downloads</code>
-      </article>
-      <article class="tool-card">
-        <span class="badge">move-only</span>
-        <h3>corral-screenshots</h3>
-        <p>Sweeps every screenshot into <code>~/Pictures/Screenshots</code> and, optionally, stops new ones from landing on the Desktop at all.</p>
-        <code>cleanup corral-screenshots --go</code>
-      </article>
-      <article class="tool-card">
-        <span class="badge">review UI</span>
-        <h3>approve</h3>
-        <p>A small localhost-only review UI — a dashboard, a triage queue with keyboard shortcuts, and approve/reject/undo — for everything staged above before it runs.</p>
-        <code>cleanup approve</code>
-      </article>
-    </div>
-  </div>
-</section>
-
-<section id="app">
-  <div class="wrap app-grid">
-    <div class="app-copy">
-      <h2>A real desktop app, not just a CLI</h2>
-      <p class="section-sub" style="margin-bottom:0;">
-        The same review UI, packaged as a native macOS app (Tauri) — for when you'd rather click
-        through a queue than pipe a terminal.
-      </p>
-      <ul>
-        <li><strong>Kickoff bar</strong> — pick which plans to run, launch them all as background jobs at once, watch live progress.</li>
-        <li><strong>Bulk triage</strong> — pagination, bulk approve/reject by group, keyboard shortcuts (y/n/space/arrows).</li>
-        <li><strong>Optional AI proposals</strong> — narrow, filename-only, opt-in per run. Never reads file contents. Off by default.</li>
-        <li><strong>Three runtime themes</strong> — pick a look and it sticks, no account, no server state.</li>
-      </ul>
-      <div class="theme-dots">
-        <span class="theme-dot"><span class="swatch" style="background:#e8dcc4"></span>Ledger</span>
-        <span class="theme-dot"><span class="swatch" style="background:#0e1116"></span>Sonar</span>
-        <span class="theme-dot"><span class="swatch" style="background:#dceadf"></span>Tide</span>
-      </div>
-    </div>
-    <div class="mock" aria-hidden="true">
-      <div class="mock-bar"><span></span><span></span><span></span></div>
-      <div class="mock-body">
-        <div class="mock-stat-row">
-          <div class="mock-stat"><b>1,309</b><span>Pending</span></div>
-          <div class="mock-stat"><b>212</b><span>Approved</span></div>
-          <div class="mock-stat"><b>41.2 GB</b><span>Reclaimable</span></div>
+      <div class="demo">
+        <div class="bar"><strong>Review queue</strong><span id="progress">5 pending</span></div>
+        <div id="proposal">
+          <strong id="file">Trail map.pdf</strong>
+          <div class="path"><span>Downloads</span><span aria-hidden="true"> → </span><span class="sr">to</span><span id="dest">_sorted/pdfs</span></div>
+          <div class="actions"><button id="approve">Approve</button><button id="reject">Reject</button><button id="undo" disabled>Undo</button></div>
         </div>
-        <div class="mock-row"><span>build-cache · node_modules</span><span class="mock-pill">pending</span></div>
-        <div class="mock-row"><span>screenshots · 2026-08</span><span class="mock-pill">pending</span></div>
-        <div class="mock-row"><span>installers · orphaned .dmg</span><span class="mock-pill">pending</span></div>
-        <div class="mock-row"><span>docs · house-sale.pdf</span><span class="mock-pill">ai-proposed</span></div>
+        <p class="keys" id="keys">Keys: <kbd>A</kbd> approve · <kbd>R</kbd> reject · <kbd>U</kbd> undo</p>
+        <p role="status" aria-live="polite" id="feedback">Approving saves a decision. Execution is a separate step.</p>
+        <noscript>Enable JavaScript to try this example.</noscript>
       </div>
-    </div>
-  </div>
-</section>
-
-<section id="principles">
-  <div class="wrap">
-    <h2>How it stays safe</h2>
-    <p class="section-sub">This tool touches real, irreplaceable files. The rules aren't a style choice.</p>
-    <div class="principles">
-      <div class="principle">
-        <h4>Sort is reversible; delete is not</h4>
-        <p>Every destructive command defaults to dry-run. You pass <code class="mono">--go</code> to actually act.</p>
+    </section>
+    <section id="app" aria-labelledby="app-title">
+      <p class="eyebrow">The local app</p>
+      <h2 id="app-title">Plan, review, apply.</h2>
+      <p>Choose folders to scan, then review every proposal. These screens show fictional files in a throwaway folder.</p>
+      <div class="shots">
+        <figure><picture><source media="(max-width: 620px) and (prefers-color-scheme: dark)" srcset="dashboard-m-dark.png" width="780" height="1560"><source media="(max-width: 620px)" srcset="dashboard-m.png" width="780" height="1560"><source media="(prefers-color-scheme: dark)" srcset="dashboard-dark.png" width="1280" height="800"><img src="dashboard.png" width="1280" height="800" loading="lazy" alt="Dashboard: a Plan a cleanup card with Sort, Reclaim and Corral Screenshots checkboxes, nine pending files, and a donut chart of storage by group"></picture><figcaption>Dashboard: choose plans and see storage by group.</figcaption></figure>
+        <figure><picture><source media="(max-width: 620px) and (prefers-color-scheme: dark)" srcset="queue-m-dark.png" width="780" height="1560"><source media="(max-width: 620px)" srcset="queue-m.png" width="780" height="1560"><source media="(prefers-color-scheme: dark)" srcset="queue-dark.png" width="1280" height="800"><img src="queue.png" width="1280" height="800" loading="lazy" alt="Review queue: proposed moves such as Trail map.pdf to a pdfs folder, each with Approve, Reject and Undo buttons and a bulk action bar"></picture><figcaption>Review queue: approve or reject each move.</figcaption></figure>
       </div>
-      <div class="principle">
-        <h4>Masters are protected in code</h4>
-        <p>Configured master paths are refused from deletion until explicitly marked backed up — enforced, not just remembered.</p>
+    </section>
+    <section id="tools">
+      <p class="eyebrow">What you can do</p>
+      <h2>From a full disk to a short list.</h2>
+      <div class="grid">
+        <article><h3>See what takes up space</h3><p>Survey disk use. Find exact duplicates by size and hash, or locate possible wallet files without moving them.</p><code>Commands: survey · dedupe · find-wallets</code></article>
+        <article><h3>Organize loose files</h3><p>Sort across folders with custom bucket rules. Collect screenshots and optionally change the macOS screenshot destination.</p><code>Commands: sort · corral-screenshots</code></article>
+        <article><h3>Reclaim space carefully</h3><p>Preview caches and build folders. Unbacked-up master paths are protected. Docker pruning needs explicit opt-in.</p><code>Command: reclaim</code></article>
+        <article><h3>Review at your pace</h3><p>Run plans together, track progress and inspect storage by folder. Review thumbnails, edit destinations, make bulk decisions and undo eligible changes in history.</p><code>Command: approve</code></article>
+        <article><h3>Group photos and documents</h3><p>Optional local models group photos by person and documents by topic. Text grouping needs macOS. Face grouping needs separate model files.</p><code>App: Plan tools</code></article>
+        <article><h3>Ask for sorting suggestions</h3><p>Optional Anthropic assistance proposes moves for unclear files. Chat can inspect folders and queue entries. Set spending limits and check what may leave your device.</p><code>Command: propose-ai · App: Chat</code></article>
       </div>
-      <div class="principle">
-        <h4>Regenerable ≠ precious</h4>
-        <p><code class="mono">node_modules</code>, build caches, and Docker layers delete freely — they cost time, not memories.</p>
+      <div class="sample">
+        <h3>Sample output</h3>
+        <p>Read-only commands print JSON you can inspect or pipe. This abridged <code>cleanup dedupe ~/Downloads</code> run used fictional files in a throwaway folder.</p>
+        <pre><code>{
+  "dir": "~/Downloads",
+  "duplicate_groups": [
+    {
+      "hash": "3ef8b2ae…",
+      "size_bytes": 30000,
+      "paths": ["~/Downloads/Trail map.pdf", "~/Downloads/Trail map copy.pdf"]
+    }
+  ]
+}</code></pre>
       </div>
-      <div class="principle">
-        <h4>Uncertain files never get trashed blind</h4>
-        <p>Anything unclear lands in a review queue for a human decision, not a bucket, not the trash.</p>
+    </section>
+    <section id="workflow">
+      <p class="eyebrow">How it works</p><h2>Follow a file through the queue.</h2>
+      <ol>
+        <li><h3>Stage</h3>Choose folders in the app. A scan writes proposed changes to a local queue.</li>
+        <li><h3>Review</h3>Check the source and destination. Approve a move, reject it or change your mind before execution.</li>
+        <li><h3>Apply</h3>The matching CLI command with <code>--from-queue</code> executes approved actions immediately. Back up files first. Deletion is permanent.</li>
+      </ol>
+    </section>
+    <section id="privacy" aria-labelledby="privacy-title">
+      <p class="eyebrow">Privacy</p>
+      <h2 id="privacy-title">Local unless you opt in.</h2>
+      <div class="grid two">
+        <article><h3>Stays on your device</h3><p>Scans, the review queue, thumbnails, history and local photo and document grouping. Decisions are saved in a local queue file.</p></article>
+        <article><h3>May leave your device</h3><p>AI proposals and Chat send file details to Anthropic, only when you click or ask. The desktop app also checks for a newer release on launch and shows a banner. It never installs without a click.</p></article>
       </div>
-      <div class="principle">
-        <h4>Local-first, no telemetry</h4>
-        <p>No network calls except the one you explicitly opt into (AI bucket proposals) — filenames only, never file contents.</p>
+    </section>
+    <section id="quickstart">
+      <div><p class="eyebrow">Quickstart</p><h2>Try a dry run.</h2>
+        <p>Use Python 3.10+ in a virtual environment on macOS or Arch Linux. This example previews a move in a new temporary folder.</p>
+        <p>The last line opens the local review UI. The CLI dry run alone doesn’t populate its queue.</p>
       </div>
-      <div class="principle">
-        <h4>Wallet scanning never leaks secrets</h4>
-        <p>Paths and match type only. The matched content is never bound to anything that outlives its own check — structurally, not by convention.</p>
+      <div>
+        <div class="commands">
+          <div class="bar"><strong>Terminal</strong><button id="copy">Copy commands</button></div>
+          <pre><code id="commands">python3 -m pip install git+https://github.com/mdostal/cleanup-tools.git
+demo=$(mktemp -d) &amp;&amp;
+  touch "$demo/Trail map.pdf" &amp;&amp;
+  cleanup sort "$demo"
+cleanup approve</code></pre>
+        </div>
+        <p id="copied" role="status"></p>
+        <div class="mac">
+          <h3>Mac app</h3>
+          <p><a class="button" href="https://github.com/mdostal/cleanup-tools/releases/latest">Download for Apple silicon ↗</a></p>
+          <p>The DMG is unsigned, so macOS says it is “damaged” until you remove the quarantine flag. Run this on the downloaded file before the first launch:</p>
+          <pre><code>xattr -d com.apple.quarantine "Cleanup Tools.app"</code></pre>
+          <p>Read the <a href="https://github.com/mdostal/cleanup-tools#status">setup notes</a> for details. Arch Linux desktop builds use the source package.</p>
+        </div>
       </div>
-    </div>
-  </div>
-</section>
-
-<section id="support">
-  <div class="wrap">
-    <h2>Support / work with me</h2>
-    <p class="section-sub">Free and open, always. A few ways to help — or just say hi.</p>
-    <div class="support-grid">
-      <a class="support-card" href="https://mdostal.com/contact">
-        <div class="label">Hire me</div>
-        <div class="title">Fractional CTO &amp; consulting</div>
-        <div class="desc">Fixing and scaling tech stacks → mdostal.com/contact</div>
-      </a>
-      <a class="support-card" href="https://www.buymeacoffee.com/mdostal">
-        <div class="label">Chip in</div>
-        <div class="title">Buy me a coffee</div>
-        <div class="desc">If a tool like this saved you time → buymeacoffee.com/mdostal</div>
-      </a>
-      <a class="support-card" href="https://life.mdostal.com">
-        <div class="label">Elsewhere</div>
-        <div class="title">Life outside the terminal</div>
-        <div class="desc">life.mdostal.com</div>
-      </a>
-      <a class="support-card" href="https://ff.events">
-        <div class="label">The day job</div>
-        <div class="title">Firefly Events</div>
-        <div class="desc">Event discovery, 8,000+ events/day → ff.events</div>
-      </a>
-    </div>
-  </div>
-</section>
-
-<footer>
-  <div class="wrap">
-    <p>Built by <a href="https://mdostal.com">Mathew Dostal</a> — fractional CTO, Dostal Technology.</p>
-    <p class="tagline">Specialization is for insects.</p>
-  </div>
-</footer>
-
-<script>
-  function copyInstall(btn) {
-    var text = btn.getAttribute('data-copy');
-    navigator.clipboard.writeText(text).then(function () {
-      var original = btn.textContent;
-      btn.textContent = 'Copied';
-      setTimeout(function () { btn.textContent = original; }, 1400);
-    });
-  }
-</script>
-
+    </section>
+  </main>
+  <footer><strong>Cleanup Tools · MIT</strong><a href="https://github.com/mdostal/cleanup-tools/issues">Report an issue</a><a href="https://tools.mdostal.com/">More tools ↗</a></footer>
 </body>
 </html>

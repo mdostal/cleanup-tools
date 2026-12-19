@@ -33,7 +33,7 @@
       return focusedIndex >= 0 ? cards[focusedIndex] : null;
     }
 
-    function setFocus(index) {
+    function setFocus(index, initial) {
       if (index < 0 || index >= cards.length) {
         return;
       }
@@ -43,12 +43,15 @@
       }
       focusedIndex = index;
       cards[focusedIndex].classList.add("focused");
-      cards[focusedIndex].scrollIntoView({ block: "nearest" });
+      if (!initial) {
+        cards[focusedIndex].focus({ preventScroll: true });
+        cards[focusedIndex].scrollIntoView({ block: "nearest" });
+      }
     }
 
     // Start with the first entry on the page focused, so a keyboard-only
     // user has something to act on immediately without first clicking.
-    setFocus(0);
+    setFocus(0, true);
 
     function submitEntryForm(card, action) {
       if (!card) {
@@ -81,13 +84,9 @@
     }
 
     document.addEventListener("keydown", function (evt) {
-      // Don't hijack typing in a real text field. Checkboxes are exempt --
-      // pressing space while a checkbox itself has native focus should
-      // still go through our toggle (and the browser's own default
-      // checkbox-toggle-on-space is equivalent anyway).
-      var target = evt.target;
-      var tag = target && target.tagName ? target.tagName : "";
-      if ((tag === "INPUT" && target.type !== "checkbox") || tag === "TEXTAREA" || tag === "SELECT") {
+      // Preserve native Space/arrow activation and browser shortcuts.
+      if (evt.defaultPrevented || evt.altKey || evt.ctrlKey || evt.metaKey ||
+          evt.target.closest("input,textarea,select,button,a,summary,[contenteditable]")) {
         return;
       }
 
@@ -125,12 +124,24 @@
     // Keep the bulk-action bar's "N selected" counter in sync, whether a
     // checkbox was toggled by mouse click or by the space-bar shortcut.
     var countEl = document.getElementById("bulk-selected-count");
+    var page = document.getElementById("select-page");
+    page.addEventListener("change", function () {
+      cards.forEach(function (card) {
+        card.querySelector(".entry-select").checked = page.checked;
+      });
+      updateSelectedCount();
+    });
     function updateSelectedCount() {
       if (!countEl) {
         return;
       }
       var checked = document.querySelectorAll(".entry-select:checked").length;
       countEl.textContent = checked + " selected";
+      page.checked = checked === cards.length;
+      page.indeterminate = checked > 0 && !page.checked;
+      document.querySelectorAll("[data-bulk-selected-action]").forEach(function (button) {
+        button.disabled = checked === 0;
+      });
     }
     document.addEventListener("change", function (evt) {
       var t = evt.target;
