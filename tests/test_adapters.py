@@ -433,8 +433,9 @@ def test_arch_linux_set_screenshot_save_location_raises_not_implemented(tmp_path
 
 
 # 10. get_adapter() returns MacOSAdapter on Darwin
-def test_get_adapter_returns_macos_adapter_on_darwin():
-    assert platform.system() == "Darwin"
+def test_get_adapter_returns_macos_adapter_on_darwin(monkeypatch):
+    monkeypatch.setattr(platform, "system", lambda: "Darwin")
+
     assert isinstance(get_adapter(), MacOSAdapter)
 
 
