@@ -154,6 +154,8 @@ datas = [
     (os.path.join(UI_STATIC, "keyboard.js"), "cleanup_tools/ui/static"),
     (os.path.join(UI_STATIC, "plan-trigger.js"), "cleanup_tools/ui/static"),
     (os.path.join(UI_STATIC, "theme.js"), "cleanup_tools/ui/static"),
+    (os.path.join(UI_STATIC, "motion-kit.js"), "cleanup_tools/ui/static"),
+    (os.path.join(UI_STATIC, "motion-kit.css"), "cleanup_tools/ui/static"),
     (os.path.join(UI_STATIC, "settings.js"), "cleanup_tools/ui/static"),
     (os.path.join(UI_STATIC, "settings-shell.js"), "cleanup_tools/ui/static"),
     (os.path.join(UI_STATIC, "settings-shortcut.js"), "cleanup_tools/ui/static"),

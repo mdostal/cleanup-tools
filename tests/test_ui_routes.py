@@ -2049,6 +2049,21 @@ def test_static_keyboard_js_is_served(client):
     assert b"keydown" in resp.data
 
 
+def test_theme_switcher_ripples_with_the_bundled_motion_kit(client):
+    # The theme switcher spreads the new theme from the control (the kit's themeWipe).
+    # The kit is bundled as static files, linked from every page, and loaded by theme.js.
+    kit_js = client.get("/static/motion-kit.js")
+    assert kit_js.status_code == 200
+    assert b"export function themeWipe" in kit_js.data
+    kit_css = client.get("/static/motion-kit.css")
+    assert kit_css.status_code == 200
+    assert b"mk-wiping" in kit_css.data
+    theme_js = client.get("/static/theme.js").data
+    assert b'import("./motion-kit.js")' in theme_js
+    assert b"themeWipe" in theme_js
+    assert b"motion-kit.css" in client.get("/queue").data
+
+
 def test_queue_view_includes_keyboard_js_and_bulk_scaffolding(adapter, client, tmp_path):
     entry = _make_entry(tmp_path, "a.txt", group_key="sort:screenshots")
     _seed_queue(adapter, [entry])
