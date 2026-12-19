@@ -10,7 +10,8 @@
  *   1. Sync the nav's #theme-select <select> to whatever theme is
  *      currently active (so the dropdown reflects reality on first load,
  *      including the "ledger" default before any explicit user choice).
- *   2. On change, apply the new theme (data-theme attribute) and persist
+ *   2. On change, apply the new theme (data-theme attribute, with the motion
+ *      kit's ripple from the switcher when motion is allowed) and persist
  *      it to localStorage under "cleanup-tools-theme", so it survives
  *      the next page navigation (every route re-renders base.html fresh,
  *      and the inline head script picks the stored value back up).
@@ -52,14 +53,40 @@
     drawDashboardChart();
   }
 
+  // The motion kit (static/motion-kit.js, copied from dostal-tools) spreads the
+  // new theme from the switcher like ink (themeWipe). It loads lazily and once;
+  // if it can't load, or the person prefers reduced motion, the theme simply
+  // changes -- the kit checks both prefers-reduced-motion and
+  // <html data-motion="reduce">.
+  var kit = null;
+  function loadKit() {
+    if (!kit) {
+      kit = import("./motion-kit.js").catch(function () {
+        return null;
+      });
+    }
+    return kit;
+  }
+
   function initSwitcher() {
     var select = document.getElementById("theme-select");
     if (!select) {
       return;
     }
     select.value = currentTheme();
+    loadKit();
     select.addEventListener("change", function () {
-      applyTheme(select.value, true);
+      var theme = select.value;
+      var apply = function () {
+        applyTheme(theme, true);
+      };
+      loadKit().then(function (m) {
+        if (m) {
+          m.themeWipe(apply, { from: select });
+        } else {
+          apply();
+        }
+      });
     });
   }
 

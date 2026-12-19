@@ -5,17 +5,32 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Cleanup Tools · Review file changes before you run them</title>
   <meta name="description" content="Sort downloads, find duplicates and reclaim disk space on macOS and Arch Linux. Preview each change in the local app or Python CLI.">
-  <meta property="og:title" content="Cleanup Tools">
-  <meta property="og:image" content="https://mdostal.github.io/cleanup-tools/og-icon.png">
+  <link rel="canonical" href="https://mdostal.github.io/cleanup-tools/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mdostal.github.io/cleanup-tools/">
+  <meta property="og:title" content="Cleanup Tools: review file changes before you run them">
+  <meta property="og:description" content="Sort downloads, find duplicates and reclaim disk space on macOS and Arch Linux. Every proposed move or delete waits in a review queue until you approve it.">
+  <meta property="og:image" content="https://mdostal.github.io/cleanup-tools/dashboard.webp">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="800">
+  <meta property="og:image:alt" content="The Cleanup Tools dashboard: scan choices, nine fictional files ready for review and storage by group">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.png">
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="assets/motion-kit.css">
+  <script>try{var t=localStorage.getItem('cleanup-tools-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
   <script src="demo.js" defer></script>
+  <script type="module" src="assets/motion.js"></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
   <header>
     <strong class="brand"><img src="favicon.png" alt="" width="38" height="38">Cleanup Tools</strong>
+    <button class="theme-btn" type="button" data-theme-btn aria-label="Colour theme: auto. Change theme">
+      <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false" width="18" height="18"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg>
+      <span class="lbl">Theme: auto</span>
+    </button>
     <nav aria-label="Main">
       <a href="#preview">Try it</a><a href="#tools">Tools</a><a href="#privacy">Privacy</a><a href="#quickstart">Quickstart</a>
       <a href="https://github.com/mdostal/cleanup-tools">GitHub ↗</a>
@@ -25,7 +40,7 @@
     <section class="hero">
       <div>
         <p class="eyebrow">macOS &amp; Arch Linux · Open source</p>
-        <h1>Clean up files.<br><em>Keep the final say.</em></h1>
+        <h1>Clean up files.<br><em data-decode>Keep the final say.</em></h1>
         <p>Sort downloads, spot duplicates and reclaim disk space. Preview the changes in a local app or the terminal before you move or delete a file.</p>
         <div class="actions"><a class="button" href="#quickstart">Get started ↓</a><a href="#preview">Try the review queue</a></div>
       </div>
@@ -38,7 +53,7 @@
         <p>Try approving or rejecting a proposed move. This example uses fictional files and has no access to your device.</p>
       </div>
       <div class="demo">
-        <div class="bar"><strong>Review queue</strong><span id="progress">5 pending</span></div>
+        <div class="bar"><strong>Review queue</strong><span class="count"><span id="progress">5 pending</span><span id="done-slot"></span></span></div>
         <div id="proposal">
           <strong id="file">Trail map.pdf</strong>
           <div class="path"><span>Downloads</span><span aria-hidden="true"> → </span><span class="sr">to</span><span id="dest">_sorted/pdfs</span></div>
@@ -49,16 +64,16 @@
         <noscript>Enable JavaScript to try this example.</noscript>
       </div>
     </section>
-    <section id="app" aria-labelledby="app-title">
+    <section id="app" data-reveal aria-labelledby="app-title">
       <p class="eyebrow">The local app</p>
       <h2 id="app-title">Plan, review, apply.</h2>
       <p>Choose folders to scan, then review every proposal. These screens show fictional files in a throwaway folder.</p>
       <div class="shots">
-        <figure><picture><source media="(max-width: 620px) and (prefers-color-scheme: dark)" srcset="dashboard-m-dark.png" width="780" height="1560"><source media="(max-width: 620px)" srcset="dashboard-m.png" width="780" height="1560"><source media="(prefers-color-scheme: dark)" srcset="dashboard-dark.png" width="1280" height="800"><img src="dashboard.png" width="1280" height="800" loading="lazy" alt="Dashboard: a Plan a cleanup card with Sort, Reclaim and Corral Screenshots checkboxes, nine pending files, and a donut chart of storage by group"></picture><figcaption>Dashboard: choose plans and see storage by group.</figcaption></figure>
-        <figure><picture><source media="(max-width: 620px) and (prefers-color-scheme: dark)" srcset="queue-m-dark.png" width="780" height="1560"><source media="(max-width: 620px)" srcset="queue-m.png" width="780" height="1560"><source media="(prefers-color-scheme: dark)" srcset="queue-dark.png" width="1280" height="800"><img src="queue.png" width="1280" height="800" loading="lazy" alt="Review queue: proposed moves such as Trail map.pdf to a pdfs folder, each with Approve, Reject and Undo buttons and a bulk action bar"></picture><figcaption>Review queue: approve or reject each move.</figcaption></figure>
+        <figure><picture class="shot-light"><source media="(max-width: 620px)" srcset="dashboard-m.webp" width="780" height="1560"><img src="dashboard.webp" width="1280" height="800" loading="lazy" alt="Dashboard: a Plan a cleanup card with Sort, Reclaim and Corral Screenshots checkboxes, nine pending files, and a donut chart of storage by group"></picture><picture class="shot-dark"><source media="(max-width: 620px)" srcset="dashboard-m-dark.webp" width="780" height="1560"><img src="dashboard-dark.webp" width="1280" height="800" loading="lazy" alt="Dashboard: a Plan a cleanup card with Sort, Reclaim and Corral Screenshots checkboxes, nine pending files, and a donut chart of storage by group"></picture><figcaption>Dashboard: choose plans and see storage by group.</figcaption></figure>
+        <figure><picture class="shot-light"><source media="(max-width: 620px)" srcset="queue-m.webp" width="780" height="1560"><img src="queue.webp" width="1280" height="800" loading="lazy" alt="Review queue: proposed moves such as Trail map.pdf to a pdfs folder, each with Approve, Reject and Undo buttons and a bulk action bar"></picture><picture class="shot-dark"><source media="(max-width: 620px)" srcset="queue-m-dark.webp" width="780" height="1560"><img src="queue-dark.webp" width="1280" height="800" loading="lazy" alt="Review queue: proposed moves such as Trail map.pdf to a pdfs folder, each with Approve, Reject and Undo buttons and a bulk action bar"></picture><figcaption>Review queue: approve or reject each move.</figcaption></figure>
       </div>
     </section>
-    <section id="tools">
+    <section id="tools" data-reveal>
       <p class="eyebrow">What you can do</p>
       <h2>From a full disk to a short list.</h2>
       <div class="grid">
@@ -84,7 +99,7 @@
 }</code></pre>
       </div>
     </section>
-    <section id="workflow">
+    <section id="workflow" data-reveal>
       <p class="eyebrow">How it works</p><h2>Follow a file through the queue.</h2>
       <ol>
         <li><h3>Stage</h3>Choose folders in the app. A scan writes proposed changes to a local queue.</li>
@@ -92,7 +107,7 @@
         <li><h3>Apply</h3>The matching CLI command with <code>--from-queue</code> executes approved actions immediately. Back up files first. Deletion is permanent.</li>
       </ol>
     </section>
-    <section id="privacy" aria-labelledby="privacy-title">
+    <section id="privacy" data-reveal aria-labelledby="privacy-title">
       <p class="eyebrow">Privacy</p>
       <h2 id="privacy-title">Local unless you opt in.</h2>
       <div class="grid two">
@@ -100,7 +115,7 @@
         <article><h3>May leave your device</h3><p>AI proposals and Chat send file details to Anthropic, only when you click or ask. The desktop app also checks for a newer release on launch and shows a banner. It never installs without a click.</p></article>
       </div>
     </section>
-    <section id="quickstart">
+    <section id="quickstart" data-reveal>
       <div><p class="eyebrow">Quickstart</p><h2>Try a dry run.</h2>
         <p>Use Python 3.10+ in a virtual environment on macOS or Arch Linux. This example previews a move in a new temporary folder.</p>
         <p>The last line opens the local review UI. The CLI dry run alone doesn’t populate its queue.</p>
@@ -125,6 +140,6 @@ cleanup approve</code></pre>
       </div>
     </section>
   </main>
-  <footer><strong>Cleanup Tools · MIT</strong><a href="https://github.com/mdostal/cleanup-tools/issues">Report an issue</a><a href="https://tools.mdostal.com/">More tools ↗</a></footer>
+  <footer><strong>Cleanup Tools · MIT</strong><a href="https://github.com/mdostal/cleanup-tools/blob/main/LICENSE">MIT licence ↗</a><a href="https://github.com/mdostal/cleanup-tools/issues">Report an issue</a><a href="https://tools.mdostal.com/">More tools ↗</a></footer>
 </body>
 </html>
