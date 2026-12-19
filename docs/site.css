@@ -9,14 +9,23 @@
   --line: #d6cbbb;
   --wash: #f3e6d1;
 }
+/* Dark follows the system unless the theme button pins a theme on <html data-theme>. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     color-scheme: dark;
     --bg: #141a19; --paper: #1e2725; --ink: #fff9ed; --accent: #ffb484;
     --pine: #95e2c8; --muted: #d6d6c9; --line: #505952; --wash: #33372f;
   }
 }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #141a19; --paper: #1e2725; --ink: #fff9ed; --accent: #ffb484;
+  --pine: #95e2c8; --muted: #d6d6c9; --line: #505952; --wash: #33372f;
+}
+/* Motion kit tokens, fitted to this site. html:root outranks the kit's :root whichever loads first. */
+html:root { --mk-fast: 160ms; --mk-base: 220ms; --mk-slow: 460ms; --mk-rest-shadow: none; }
 * { box-sizing: border-box; }
+@media (prefers-reduced-motion: no-preference) { html:not([data-motion="reduce"]) { scroll-behavior: smooth; } }
 body { max-width: 1192px; margin: auto; padding: 0 clamp(18px, 5vw, 56px); color: var(--ink); background: var(--bg); font: 1.0625rem/1.6 var(--typography-font-body), sans-serif; }
 header, footer, nav, .actions, .brand, .bar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; }
 header, footer, .bar { justify-content: space-between; }
@@ -108,7 +117,29 @@ section { scroll-margin-top: 84px; }
 li code { white-space: nowrap; }
 .mac { margin-top: 28px; padding-top: 22px; border-top: 1px dashed var(--line); }
 .mac pre { background: var(--paper); border: 1px solid var(--line); border-radius: var(--border-radius-small); margin-bottom: 16px; }
-@media (prefers-reduced-motion: no-preference) { figure img { transition: transform .2s ease; } figure a:hover img { transform: translateY(-2px); } }
+@media (prefers-reduced-motion: no-preference) { html:not([data-motion="reduce"]) figure img { transition: transform .2s ease; } html:not([data-motion="reduce"]) figure a:hover img { transform: translateY(-2px); } }
+/* One screenshot per theme (a <picture> media query cannot follow the theme button); the hidden one is never fetched. */
+.shot-dark { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .shot-light { display: none; } :root:not([data-theme="light"]) .shot-dark { display: block; } }
+:root[data-theme="dark"] .shot-light { display: none; }
+:root[data-theme="dark"] .shot-dark { display: block; }
+picture { display: block; }
+.count { display: inline-flex; align-items: center; gap: 8px; }
+.count .mk-check { width: 1.25em; height: 1.25em; color: var(--pine); }
+.theme-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; font-weight: 600; font-size: .9rem; margin-left: auto; }
+.theme-btn svg { flex: none; }
+button.theme-btn:not(#approve) { background: var(--paper); color: var(--ink); border-color: var(--line); }
+button.theme-btn:not(#approve):hover { border-color: var(--accent); }
+header .theme-btn { order: 2; }
+header nav { order: 3; }
+@media (min-width: 831px) { header nav { order: 0; margin-left: 0; } header .theme-btn { order: 1; margin-left: 0; } header { flex-wrap: nowrap; } }
+@media (max-width: 480px) { .theme-btn .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .theme-btn { padding: 0 12px; } }
+/* Scroll reveal: motion.js adds rv-wait only below the fold and only when motion is allowed. */
+.rv-wait { opacity: 0; transform: translateY(14px); }
+.rv-in { opacity: 1; transform: none; transition: opacity var(--mk-slow) var(--mk-ease-out), transform var(--mk-slow) var(--mk-ease-out); }
+@media (prefers-reduced-motion: reduce) { .rv-wait { opacity: 1; transform: none; } figure img { transition: none; } }
+html[data-motion="reduce"] .rv-wait { opacity: 1; transform: none; }
+html[data-motion="reduce"] :is(figure img, figure a:hover img) { transition: none; transform: none; }
 .sample { margin-top: 40px; padding-top: 28px; border-top: 1px dashed var(--line); }
 .sample pre { background: var(--paper); border: 1px solid var(--line); border-radius: var(--border-radius-small); overflow-x: auto; white-space: pre; }
 @media (max-width: 620px) { figure img { max-width: 360px; margin-inline: auto; } figcaption { text-align: center; } }

@@ -6,7 +6,7 @@ Preview file moves and deletions, sort downloads and reclaim disk space on macOS
 
 [Interactive preview](https://mdostal.github.io/cleanup-tools/) · [More tools](https://tools.mdostal.com/) · [Apple silicon download](https://github.com/mdostal/cleanup-tools/releases/latest) (unsigned, see [setup notes](#status))
 
-![Cleanup Tools dashboard showing nine fictional files ready for review, scan choices and storage by group](docs/dashboard.png)
+![Cleanup Tools dashboard showing nine fictional files ready for review, scan choices and storage by group](docs/dashboard.webp)
 
 ## Install and try a dry run
 

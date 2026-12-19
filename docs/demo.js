@@ -19,6 +19,7 @@ function render(message) {
   byId("approve").disabled = byId("reject").disabled = !pending;
   byId("undo").disabled = decisions.length === 0;
   byId("feedback").textContent = message + (pending ? " Next file is " + name + "." : " No files moved.");
+  document.dispatchEvent(new CustomEvent("queue-state", { detail: { pending } }));
   if (!pending) byId("undo").focus();
 }
 
